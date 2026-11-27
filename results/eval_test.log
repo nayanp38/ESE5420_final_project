@@ -1,0 +1,23 @@
+*** Scoring the MNIST test set. This is the single allowed run. ***
+lr: fp32 clean 0.9250 fgsm 0.0677 pgd 0.0459  int8 clean 0.9248 fgsm 0.0675 pgd 0.0458  int4 clean 0.9172 fgsm 0.0640 pgd 0.0471  int4-row clean 0.9190 fgsm 0.0600 pgd 0.0422
+mlp_wd0_s0: fp32 clean 0.9793 fgsm 0.2936 pgd 0.2167  int8 clean 0.9792 fgsm 0.2923 pgd 0.2169  int4 clean 0.9783 fgsm 0.2686 pgd 0.1980  int4-row clean 0.9793 fgsm 0.2675 pgd 0.1963
+mlp_wd0_s1: fp32 clean 0.9802 fgsm 0.2967 pgd 0.2155  int8 clean 0.9802 fgsm 0.2975 pgd 0.2166  int4 clean 0.9792 fgsm 0.2595 pgd 0.1857  int4-row clean 0.9787 fgsm 0.2761 pgd 0.1980
+mlp_wd0_s2: fp32 clean 0.9794 fgsm 0.2800 pgd 0.2056  int8 clean 0.9793 fgsm 0.2812 pgd 0.2069  int4 clean 0.9741 fgsm 0.3021 pgd 0.2326  int4-row clean 0.9785 fgsm 0.2737 pgd 0.2024
+mlp_wd0_s3: fp32 clean 0.9797 fgsm 0.2798 pgd 0.1979  int8 clean 0.9797 fgsm 0.2789 pgd 0.1996  int4 clean 0.9779 fgsm 0.3035 pgd 0.2333  int4-row clean 0.9783 fgsm 0.2618 pgd 0.1870
+mlp_wd0_s4: fp32 clean 0.9804 fgsm 0.2844 pgd 0.2126  int8 clean 0.9806 fgsm 0.2849 pgd 0.2126  int4 clean 0.9765 fgsm 0.3071 pgd 0.2338  int4-row clean 0.9785 fgsm 0.2714 pgd 0.1978
+mlp_wd0.0001_s0: fp32 clean 0.9804 fgsm 0.3280 pgd 0.2510  int8 clean 0.9804 fgsm 0.3297 pgd 0.2511  int4 clean 0.9784 fgsm 0.3363 pgd 0.2639  int4-row clean 0.9794 fgsm 0.3010 pgd 0.2220
+mlp_wd0.0001_s1: fp32 clean 0.9807 fgsm 0.3414 pgd 0.2523  int8 clean 0.9806 fgsm 0.3409 pgd 0.2513  int4 clean 0.9793 fgsm 0.3555 pgd 0.2745  int4-row clean 0.9794 fgsm 0.3169 pgd 0.2341
+mlp_wd0.0001_s2: fp32 clean 0.9783 fgsm 0.3099 pgd 0.2348  int8 clean 0.9787 fgsm 0.3106 pgd 0.2369  int4 clean 0.9751 fgsm 0.3584 pgd 0.2868  int4-row clean 0.9775 fgsm 0.3029 pgd 0.2318
+mlp_wd0.0001_s3: fp32 clean 0.9809 fgsm 0.3232 pgd 0.2325  int8 clean 0.9806 fgsm 0.3239 pgd 0.2327  int4 clean 0.9772 fgsm 0.3579 pgd 0.2684  int4-row clean 0.9794 fgsm 0.3114 pgd 0.2252
+mlp_wd0.0001_s4: fp32 clean 0.9799 fgsm 0.3141 pgd 0.2362  int8 clean 0.9801 fgsm 0.3141 pgd 0.2348  int4 clean 0.9798 fgsm 0.3731 pgd 0.2868  int4-row clean 0.9789 fgsm 0.2919 pgd 0.2134
+mlp_wd0.001_s0: fp32 clean 0.9746 fgsm 0.5783 pgd 0.5044  int8 clean 0.9747 fgsm 0.5792 pgd 0.5046  int4 clean 0.9730 fgsm 0.6297 pgd 0.5683  int4-row clean 0.9738 fgsm 0.6006 pgd 0.5296
+mlp_wd0.001_s1: fp32 clean 0.9753 fgsm 0.5967 pgd 0.5200  int8 clean 0.9752 fgsm 0.5948 pgd 0.5181  int4 clean 0.9714 fgsm 0.6243 pgd 0.5583  int4-row clean 0.9764 fgsm 0.5997 pgd 0.5200
+mlp_wd0.001_s2: fp32 clean 0.9749 fgsm 0.5393 pgd 0.4604  int8 clean 0.9746 fgsm 0.5386 pgd 0.4583  int4 clean 0.9735 fgsm 0.5830 pgd 0.5076  int4-row clean 0.9745 fgsm 0.5585 pgd 0.4774
+mlp_wd0.001_s3: fp32 clean 0.9764 fgsm 0.6033 pgd 0.5244  int8 clean 0.9766 fgsm 0.6014 pgd 0.5202  int4 clean 0.9730 fgsm 0.6550 pgd 0.5946  int4-row clean 0.9765 fgsm 0.6036 pgd 0.5253
+mlp_wd0.001_s4: fp32 clean 0.9754 fgsm 0.5892 pgd 0.5174  int8 clean 0.9755 fgsm 0.5880 pgd 0.5166  int4 clean 0.9737 fgsm 0.6352 pgd 0.5721  int4-row clean 0.9747 fgsm 0.5955 pgd 0.5207
+mlp_wd0.01_s0: fp32 clean 0.9370 fgsm 0.6064 pgd 0.5755  int8 clean 0.9369 fgsm 0.6067 pgd 0.5754  int4 clean 0.9318 fgsm 0.6174 pgd 0.5935  int4-row clean 0.9358 fgsm 0.6080 pgd 0.5752
+mlp_wd0.01_s1: fp32 clean 0.9374 fgsm 0.6103 pgd 0.5824  int8 clean 0.9373 fgsm 0.6108 pgd 0.5832  int4 clean 0.9322 fgsm 0.6227 pgd 0.5956  int4-row clean 0.9347 fgsm 0.6105 pgd 0.5842
+mlp_wd0.01_s2: fp32 clean 0.9393 fgsm 0.5631 pgd 0.5287  int8 clean 0.9393 fgsm 0.5632 pgd 0.5291  int4 clean 0.9355 fgsm 0.5868 pgd 0.5597  int4-row clean 0.9376 fgsm 0.5688 pgd 0.5386
+mlp_wd0.01_s3: fp32 clean 0.9377 fgsm 0.6025 pgd 0.5767  int8 clean 0.9379 fgsm 0.6032 pgd 0.5776  int4 clean 0.9299 fgsm 0.6107 pgd 0.5901  int4-row clean 0.9378 fgsm 0.6019 pgd 0.5776
+mlp_wd0.01_s4: fp32 clean 0.9371 fgsm 0.6245 pgd 0.6018  int8 clean 0.9368 fgsm 0.6245 pgd 0.6026  int4 clean 0.9306 fgsm 0.6362 pgd 0.6151  int4-row clean 0.9368 fgsm 0.6264 pgd 0.6052
+wrote results/test_summary.json and results/test_correct.npz

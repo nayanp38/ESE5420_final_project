@@ -16,3 +16,6 @@ ESE 4020 Final Project Proposal .docx
 .DS_Store
 .vscode/
 .idea/
+
+# Trained models (rebuilt by mlp.py and baseline.py from fixed seeds)
+results/models/

@@ -1,0 +1,22 @@
+lr: fp32 clean 0.9179 fgsm 0.0664 pgd 0.0432  int8 clean 0.9179 fgsm 0.0659 pgd 0.0430  int4 clean 0.9132 fgsm 0.0590 pgd 0.0435  int4-row clean 0.9151 fgsm 0.0577 pgd 0.0381
+mlp_wd0_s0: fp32 clean 0.9776 fgsm 0.2852 pgd 0.2099  int8 clean 0.9773 fgsm 0.2832 pgd 0.2101  int4 clean 0.9763 fgsm 0.2604 pgd 0.1852  int4-row clean 0.9766 fgsm 0.2638 pgd 0.1888
+mlp_wd0_s1: fp32 clean 0.9757 fgsm 0.2903 pgd 0.2104  int8 clean 0.9755 fgsm 0.2912 pgd 0.2111  int4 clean 0.9732 fgsm 0.2500 pgd 0.1778  int4-row clean 0.9749 fgsm 0.2678 pgd 0.1913
+mlp_wd0_s2: fp32 clean 0.9781 fgsm 0.2786 pgd 0.2004  int8 clean 0.9781 fgsm 0.2799 pgd 0.2003  int4 clean 0.9721 fgsm 0.2962 pgd 0.2254  int4-row clean 0.9772 fgsm 0.2740 pgd 0.1909
+mlp_wd0_s3: fp32 clean 0.9776 fgsm 0.2672 pgd 0.1870  int8 clean 0.9777 fgsm 0.2674 pgd 0.1861  int4 clean 0.9761 fgsm 0.2997 pgd 0.2251  int4-row clean 0.9759 fgsm 0.2552 pgd 0.1768
+mlp_wd0_s4: fp32 clean 0.9773 fgsm 0.2819 pgd 0.2042  int8 clean 0.9774 fgsm 0.2827 pgd 0.2056  int4 clean 0.9726 fgsm 0.2975 pgd 0.2234  int4-row clean 0.9761 fgsm 0.2654 pgd 0.1916
+mlp_wd0.0001_s0: fp32 clean 0.9767 fgsm 0.3234 pgd 0.2431  int8 clean 0.9767 fgsm 0.3240 pgd 0.2434  int4 clean 0.9748 fgsm 0.3271 pgd 0.2544  int4-row clean 0.9760 fgsm 0.2922 pgd 0.2169
+mlp_wd0.0001_s1: fp32 clean 0.9768 fgsm 0.3338 pgd 0.2461  int8 clean 0.9764 fgsm 0.3313 pgd 0.2455  int4 clean 0.9733 fgsm 0.3533 pgd 0.2716  int4-row clean 0.9736 fgsm 0.3105 pgd 0.2272
+mlp_wd0.0001_s2: fp32 clean 0.9762 fgsm 0.3060 pgd 0.2282  int8 clean 0.9764 fgsm 0.3067 pgd 0.2296  int4 clean 0.9717 fgsm 0.3518 pgd 0.2802  int4-row clean 0.9754 fgsm 0.3048 pgd 0.2312
+mlp_wd0.0001_s3: fp32 clean 0.9765 fgsm 0.3178 pgd 0.2232  int8 clean 0.9771 fgsm 0.3167 pgd 0.2224  int4 clean 0.9739 fgsm 0.3468 pgd 0.2545  int4-row clean 0.9751 fgsm 0.3040 pgd 0.2129
+mlp_wd0.0001_s4: fp32 clean 0.9771 fgsm 0.3071 pgd 0.2270  int8 clean 0.9772 fgsm 0.3044 pgd 0.2262  int4 clean 0.9749 fgsm 0.3643 pgd 0.2772  int4-row clean 0.9759 fgsm 0.2863 pgd 0.2111
+mlp_wd0.001_s0: fp32 clean 0.9732 fgsm 0.5700 pgd 0.4873  int8 clean 0.9736 fgsm 0.5696 pgd 0.4883  int4 clean 0.9716 fgsm 0.6156 pgd 0.5462  int4-row clean 0.9732 fgsm 0.5870 pgd 0.5091
+mlp_wd0.001_s1: fp32 clean 0.9707 fgsm 0.5860 pgd 0.5095  int8 clean 0.9706 fgsm 0.5848 pgd 0.5074  int4 clean 0.9675 fgsm 0.6108 pgd 0.5486  int4-row clean 0.9712 fgsm 0.5878 pgd 0.5114
+mlp_wd0.001_s2: fp32 clean 0.9713 fgsm 0.5224 pgd 0.4416  int8 clean 0.9714 fgsm 0.5220 pgd 0.4412  int4 clean 0.9699 fgsm 0.5663 pgd 0.4892  int4-row clean 0.9712 fgsm 0.5410 pgd 0.4615
+mlp_wd0.001_s3: fp32 clean 0.9726 fgsm 0.5869 pgd 0.5097  int8 clean 0.9725 fgsm 0.5851 pgd 0.5068  int4 clean 0.9679 fgsm 0.6415 pgd 0.5849  int4-row clean 0.9711 fgsm 0.5904 pgd 0.5161
+mlp_wd0.001_s4: fp32 clean 0.9714 fgsm 0.5716 pgd 0.4975  int8 clean 0.9717 fgsm 0.5704 pgd 0.4966  int4 clean 0.9691 fgsm 0.6142 pgd 0.5533  int4-row clean 0.9698 fgsm 0.5752 pgd 0.5027
+mlp_wd0.01_s0: fp32 clean 0.9307 fgsm 0.5941 pgd 0.5626  int8 clean 0.9308 fgsm 0.5938 pgd 0.5627  int4 clean 0.9264 fgsm 0.6075 pgd 0.5844  int4-row clean 0.9284 fgsm 0.5988 pgd 0.5652
+mlp_wd0.01_s1: fp32 clean 0.9296 fgsm 0.6031 pgd 0.5718  int8 clean 0.9296 fgsm 0.6031 pgd 0.5726  int4 clean 0.9241 fgsm 0.6126 pgd 0.5861  int4-row clean 0.9288 fgsm 0.6062 pgd 0.5769
+mlp_wd0.01_s2: fp32 clean 0.9300 fgsm 0.5484 pgd 0.5171  int8 clean 0.9298 fgsm 0.5497 pgd 0.5172  int4 clean 0.9275 fgsm 0.5758 pgd 0.5474  int4-row clean 0.9282 fgsm 0.5573 pgd 0.5237
+mlp_wd0.01_s3: fp32 clean 0.9302 fgsm 0.5866 pgd 0.5601  int8 clean 0.9306 fgsm 0.5873 pgd 0.5610  int4 clean 0.9240 fgsm 0.5930 pgd 0.5700  int4-row clean 0.9296 fgsm 0.5892 pgd 0.5616
+mlp_wd0.01_s4: fp32 clean 0.9302 fgsm 0.6062 pgd 0.5841  int8 clean 0.9305 fgsm 0.6073 pgd 0.5844  int4 clean 0.9241 fgsm 0.6199 pgd 0.5971  int4-row clean 0.9305 fgsm 0.6102 pgd 0.5876
+wrote results/val_summary.json and results/val_correct.npz

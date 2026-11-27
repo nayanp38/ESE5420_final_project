@@ -22,7 +22,7 @@
 
 \author{%
   Nayan Patel \\
-  ESE 5420 final project (early draft)\\
+  ESE 5420 final project (draft)\\
   University of Pennsylvania
 }
 
@@ -31,161 +31,136 @@
 \maketitle
 
 \begin{abstract}
-Networks are routinely quantized before deployment, but their robustness is rarely re-checked afterwards. We ask: does post-training weight quantization (\ieight{} and \ifour{}) of a two-layer MLP on MNIST raise its Lipschitz bound and lower its accuracy under the fast gradient sign attack (FGSM), and does weight decay protect against any such loss? The course baseline is multinomial logistic regression with an $\ell_2$ penalty tuned by 5-fold cross-validation. It reaches $91.8\%$ validation accuracy under FGSM at $\epsilon = 0.1$. Preliminary results show that weight decay matters far more than quantization: raising it from $0$ to $10^{-2}$ cuts the MLP's spectral-norm bound from $30.2$ to $4.2$ and doubles FGSM accuracy at $\epsilon = 0.1$ ($28.5\%$ to $58.2\%$) at a cost of $4.7$ points of clean accuracy. \ieight{} is indistinguishable from full precision. \ifour{} changes the bound by under $2\%$; it lowers FGSM accuracy by two to three points only for unregularized models at small $\epsilon$, and appears to \emph{raise} it for weight-decayed models at larger $\epsilon$, a pattern that needs a stronger attack before it can be believed. The test set is untouched. This draft lists the experiments still to run.
+Networks are routinely quantized before deployment, but their robustness is rarely re-checked afterwards. We ask: does post-training weight quantization (\ieight{} and \ifour{}) of a two-layer MLP on MNIST raise its Lipschitz bound and lower its accuracy under gradient attacks (FGSM and PGD), and does weight decay protect against any such loss? The course baseline is multinomial logistic regression with an $\ell_2$ penalty tuned by 5-fold cross-validation. On the test set, scored once, it reaches $92.5\%$ clean accuracy and $6.8\%$ under FGSM at $\epsilon = 0.1$ ($4.6\%$ under PGD). We find that quantization does not raise the Lipschitz bound. \ieight{} is indistinguishable from full precision on every measure, and \ifour{} moves the MLP's spectral-norm bound by under $2\%$ while costing at most $0.6$ points of clean accuracy. Whether \ifour{} lowers accuracy under attack depends on how the rounding scale is set. With one scale per weight matrix (per-tensor), no MLP shows a loss from quantization beyond a one-point margin fixed in advance, and MLPs trained with weight decay \emph{gain} $1.8$ to $5.5$ points of PGD accuracy at $\epsilon = 0.1$. The gain comes from pruning: this scheme rounds $73$ to $84\%$ of the weights to zero, which cuts by about a quarter the $\ell_1$ norms that limit an $\ell_\infty$ attack. With one scale per row (per-row), fewer weights are zeroed, the gain mostly disappears, and the two MLPs with low weight decay lose two to three points at small $\epsilon$. Increasing weight decay removes that loss, so it does protect against quantization. But this protection is minor beside its direct effect on robustness: raising weight decay from $0$ to $10^{-2}$ cuts the full-precision MLP's spectral-norm bound from $30.4$ to $4.1$ and raises its PGD accuracy at $\epsilon = 0.1$ from $21.0\%$ to $57.3\%$, at a cost of $4.2$ points of clean accuracy, and the effect is about the same size at every precision.
 \end{abstract}
 
 \section{Introduction}
 
-\paragraph{Question.} A classifier is easy to fool if a small change to its input moves its output a long way. Two standard ways to quantify this are the accuracy that survives a gradient-based attack such as FGSM \citep{goodfellow2015explaining}, and the Lipschitz constant of the network, which caps how far the output can move per unit change in the input \citep{fazlyab2019efficient}. Weight decay shrinks the weights, and so the Lipschitz bound, and is expected to make a network harder to fool. This project adds one step that practice adds to almost every deployed model: rounding the trained weights to a few bits. We ask whether post-training weight quantization to \ieight{} or \ifour{} raises the Lipschitz bound and lowers FGSM accuracy of a two-layer MLP on MNIST, and whether weight decay protects against that loss.
+A classifier is easy to fool if a small change to its input moves its output a long way. Two standard ways to quantify this are the accuracy that survives a gradient-based attack such as FGSM \citep{goodfellow2015explaining}, and the Lipschitz constant of the network, which caps how far the output can move per unit change in the input \citep{fazlyab2019efficient}. Weight decay shrinks the weights, and so the Lipschitz bound, and is expected to make a network harder to fool. This project adds quantization, the step that almost every deployed model includes in practice. We ask whether post-training weight quantization to \ieight{} or \ifour{} raises the Lipschitz bound and lowers the robust accuracy of a two-layer MLP on MNIST, and whether weight decay protects against that loss.
 
-\paragraph{Why it matters.} Post-training quantization is the default way to shrink a model for inference, and it is usually validated on clean accuracy alone. Prior work on larger networks reports that quantized models can be more vulnerable to adversarial inputs because rounding error is amplified layer by layer, and proposes controlling the Lipschitz constant as the remedy \citep{lin2019defensive}. If that holds even in the smallest setting, anyone shipping a small quantized model should re-check robustness; if plain weight decay removes the effect, the fix is nearly free. A precisely measured null is also useful: it would say that for small networks the robustness budget is set at training time, not at quantization time.
+The question matters because quantization is usually validated on clean accuracy alone. If rounding hurts robustness even in the smallest setting, anyone shipping a small quantized model should re-check it. If it does not, the robustness budget is set at training time, and any effects due to quantization can be mostly ignored.
 
-\paragraph{What we compare.} The baseline is multinomial logistic regression with an $\ell_2$ penalty, a course method whose logits have a Lipschitz constant \emph{exactly} equal to the spectral norm of its weight matrix. We compare it with two-layer MLPs trained at four weight-decay values. Every trained model is evaluated at three precisions (\fp{}, \ieight{}, \ifour{}), giving a $(1 + 4) \times 3$ grid of settings. For each we report clean accuracy, FGSM accuracy at three attack sizes, and Lipschitz bounds. The key figure plots FGSM accuracy against the Lipschitz upper bound. This is an early draft: results are preliminary and on the validation split, and Section~\ref{sec:remaining} lists what remains.
+The baseline is multinomial logistic regression with an $\ell_2$ penalty, a course method whose Lipschitz constant and robust accuracy can be computed exactly. We compare it with two-layer MLPs at four weight decays and five seeds. Every trained model is scored at four weight precisions (\fp{}, \ieight{}, and \ifour{} with one scale per matrix (per-tensor) or per row (per-row)), under FGSM and PGD at eight attack sizes. Our findings: (i) quantization does not raise the Lipschitz bound, with \ieight{} changing nothing and \ifour{} moving the $\ell_2$ bound by under $2\%$; (ii) per-tensor \ifour{} costs no MLP more than a one-point margin of robust accuracy, and with weight decay it raises PGD accuracy at $\epsilon = 0.1$ by $1.8$ to $5.5$ points, because it zeroes most weights and shrinks the $\ell_1$ norms that limit an $\ell_\infty$ attack; (iii) per-row \ifour{} zeroes fewer weights, loses most of that gain, and costs the two least regularized MLPs two to three points at small $\epsilon$; (iv) weight decay removes that loss, but its direct effect is far larger: it lowers every bound and more than doubles accuracy under attack at every precision.
 
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Attacks.} FGSM takes one signed-gradient step \citep{goodfellow2015explaining}; PGD iterates it with projection and is the standard first-order attack \citep{madry2018towards}. A model can look robust to a weak attack because its gradients are uninformative, not because it is hard to fool \citep{athalye2018obfuscated}. We therefore check FGSM against PGD, and both against an exact answer for the linear baseline.
+
+\paragraph{Lipschitz bounds.} The product of layer spectral norms is a cheap upper bound on the Lipschitz constant; tighter bounds such as LipSDP need a semidefinite program \citep{fazlyab2019efficient}. We use the cheap bound, and add its $\ell_\infty$ counterpart.
+
+\paragraph{Quantization and robustness.} \citet{lin2019defensive} report that quantized convolutional networks are more vulnerable than full-precision ones, because the perturbation is amplified from layer to layer, and control each layer's Lipschitz constant to fix it. \citet{galloway2018attacking} report the opposite sign for binarized networks, which were as robust as full-precision ones or more. Both study deeper networks than ours. We isolate the smallest case, weight-only rounding of a linear model and a two-layer MLP, where the bounds can be computed directly and, for the linear model, exactly.
 
 \section{Data}
 \label{sec:data}
 
-\paragraph{Source.} We use MNIST: \url{http://yann.lecun.com/exdb/mnist/}, loaded through \texttt{torchvision.datasets.MNIST}. It is distributed under the Creative Commons Attribution-ShareAlike 3.0 licence. It holds $70{,}000$ grayscale images of handwritten digits, $28 \times 28$ pixels each, in a fixed split of $60{,}000$ training and $10{,}000$ test images. Each input is flattened to $d = 784$ pixel values and the output is one of 10 digit classes. No rows were dropped.
-
-\paragraph{Preprocessing.} Pixels are divided by 255 so that inputs lie in $[0,1]^{784}$. We do not standardize. This keeps the attack size $\epsilon$ in raw pixel units, and it means no statistic is learned from the data before splitting.
-
-\paragraph{Split.} The $60{,}000$ training images are permuted once (seed 0) and divided into $50{,}000$ training and $10{,}000$ validation images. Class counts range from $4{,}485$ to $5{,}635$ in the training part and from $936$ to $1{,}107$ in the validation part. All model fitting and cross-validation use only the $50{,}000$; every number in this draft is measured on the $10{,}000$ validation images. The $10{,}000$ MNIST test images have not been loaded by any script and will be scored once, after every choice is fixed (Section~\ref{sec:remaining}).
+We use MNIST (\url{http://yann.lecun.com/exdb/mnist/}, loaded through \texttt{torchvision}; Creative Commons Attribution-ShareAlike 3.0 licence): $70{,}000$ grayscale images of handwritten digits, $28 \times 28$ pixels, in a fixed split of $60{,}000$ training and $10{,}000$ test images. Each input is flattened to $d = 784$ pixels and the output is one of 10 classes. No rows were dropped. Pixels are divided by 255 to lie in $[0,1]$ and are not standardized, so the attack size $\epsilon$ is in raw pixel units and no statistic is learned before splitting. The $60{,}000$ training images are permuted once (seed 0) into $50{,}000$ training and $10{,}000$ validation images. All fitting and cross-validation use only the $50{,}000$. The test set was loaded once, after every choice in Section~\ref{sec:setup} was fixed.
 
 \section{Method}
 \label{sec:method}
 
-\subsection{Baseline: multinomial logistic regression}
+\paragraph{Baseline.} Multinomial logistic regression, $f(x) = Wx + b$ with $W \in \mathbb{R}^{10 \times 784}$, with an $\ell_2$ penalty on $W$ (scikit-learn, L-BFGS). The inverse penalty $C = 1/\lambda$ is chosen from $\{10^{-4}, \dots, 10^{2}\}$ (seven values, factors of ten) by stratified 5-fold cross-validation inside the training split, repeated with five fold-shuffle seeds. All five repeats chose $C = 0.1$ (mean fold accuracy $92.10\%$, fold standard error $0.12$; next best $C = 1$ at $91.95\%$, a tie within about one standard error). The model is refit on all $50{,}000$ images.
 
-The baseline is $f(x) = Wx + b$ with $W \in \mathbb{R}^{10 \times 784}$, trained with the softmax cross-entropy loss and an $\ell_2$ penalty on $W$, using scikit-learn's L-BFGS solver. The penalty is set by $C = 1/\lambda$, the inverse regularization strength.
+\paragraph{Comparison.} A two-layer MLP, $f(x) = W_2\,\mathrm{ReLU}(W_1 x + b_1) + b_2$ with 256 hidden units, trained in PyTorch with SGD (momentum $0.9$, learning rate $0.05$, batch 128, 15 epochs). Weight decay $\lambda \in \{0, 10^{-4}, 10^{-3}, 10^{-2}\}$ is a coupled $\ell_2$ penalty on all parameters. Each setting is trained with five seeds (initialization and minibatch order). Weight decay is the variable under study, so all four values are reported; the rest of the recipe was fixed in advance and not tuned.
 
-\paragraph{Tuning.} $C$ is chosen from $\{10^{-4}, 10^{-3}, 10^{-2}, 10^{-1}, 1, 10, 10^{2}\}$ by stratified 5-fold cross-validation inside the $50{,}000$ training images, selecting the value with the highest mean fold accuracy. The procedure is repeated with three fold-shuffle seeds (0, 1, 2). The model is then refit on all $50{,}000$ images at the chosen $C$. Table~\ref{tab:cv} gives the cross-validation scores.
-
-\subsection{Comparison: two-layer MLP with weight decay}
-
-The comparison model is $f(x) = W_2\,\mathrm{ReLU}(W_1 x + b_1) + b_2$ with 256 hidden units, implemented in PyTorch. It is trained with SGD (momentum $0.9$, learning rate $0.05$, batch size 128, 15 epochs) on the cross-entropy loss. Weight decay $\lambda \in \{0, 10^{-4}, 10^{-3}, 10^{-2}\}$ is applied to all parameters as a coupled $\ell_2$ penalty. Each setting is trained with seeds 0, 1 and 2, which set the initialization and the minibatch order.
-
-\paragraph{Tuning.} Weight decay is the variable under study, so all four values are reported rather than one being selected. The rest of the recipe was fixed before any result was seen and has not been tuned. For the final test-set evaluation, one weight decay will be selected on the validation split with a rule stated in advance (Section~\ref{sec:remaining}).
-
-\subsection{Post-training weight quantization}
-
-Each trained weight matrix $W$ is quantized on its own (per-tensor), symmetrically, to $b$ bits. With $q = 2^{b-1} - 1$ and scale $s = \max_{ij} |W_{ij}| / q$,
+\paragraph{Quantization.} Each trained weight matrix is rounded symmetrically to $b$ bits. With $q = 2^{b-1} - 1$ and scale $s = \max |W_{ij}| / q$,
 \begin{equation}
   Q_b(W) = s \cdot \mathrm{clip}\bigl(\mathrm{round}(W / s),\, -q,\, q\bigr),
 \end{equation}
-so \ieight{} uses $q = 127$ and \ifour{} uses $q = 7$ (15 levels). Only weights are quantized. Biases and activations stay in 32-bit floating point, so the quantized model is an ordinary differentiable network with rounded weights; its input gradients are exact. Rounding activations as well would make input gradients vanish almost everywhere and FGSM would report false robustness. The same procedure is applied to the logistic regression weights.
+so \ieight{} has $q = 127$ and \ifour{} has $q = 7$ (15 levels). The scale is computed per matrix (per-tensor, the default) or per output unit (per-row). Any weight smaller than $s/2$ rounds to exactly zero. Only weights are quantized; biases and activations stay in floating point, so input gradients are exact and the attacks are not blunted by rounding.
 
-\subsection{Lipschitz bounds}
+\paragraph{Bounds.} The logits satisfy $\norm{f(x) - f(x')}_2 \le \norm{W_2}_2 \norm{W_1}_2 \norm{x - x'}_2$, with $\norm{\cdot}_2$ the spectral norm; for the baseline $\norm{W}_2$ is the exact constant. As a lower bound we take the largest spectral norm of the input Jacobian over the validation images. These are $\ell_2$ quantities, but the attacks are bounded in $\ell_\infty$. The matching bound uses the largest row $\ell_1$ norm, $\norm{W}_\infty = \max_i \sum_j |W_{ij}|$: $\norm{f(x) - f(x')}_\infty \le \norm{W_2}_\infty \norm{W_1}_\infty \norm{x - x'}_\infty$. For a pair of classes it gives a certificate. Let $G_{yk} = \sum_j |W_{2,yj} - W_{2,kj}|\,\norm{W_{1,j\cdot}}_1$ for the MLP, and $G_{yk} = \norm{w_y - w_k}_1$ for the baseline. An image with label $y$ cannot be flipped by any perturbation of size $\epsilon$ if $f_y(x) - f_k(x) > \epsilon\,G_{yk}$ for every $k \ne y$. For the baseline, ignoring the $[0,1]$ clip, this condition is also necessary, so it gives the \emph{exact} robust accuracy. For the MLP it gives a lower bound, the certified accuracy.
 
-\paragraph{Upper bound.} Because ReLU is 1-Lipschitz, the MLP's logits satisfy $\norm{f(x) - f(x')}_2 \le \norm{W_2}_2 \norm{W_1}_2 \norm{x - x'}_2$, where $\norm{\cdot}_2$ on a matrix is its spectral norm \citep{fazlyab2019efficient}. We report $\hat{L} = \norm{W_2}_2 \norm{W_1}_2$. For logistic regression the bound is the exact Lipschitz constant, $L = \norm{W}_2$.
-
-\paragraph{Lower bound.} The network is piecewise linear, so the spectral norm of its input Jacobian at any point is a lower bound on the true constant. We report the largest value over the validation images, $\max_i \norm{W_2\,\mathrm{diag}(\mathbf{1}[W_1 x_i + b_1 > 0])\,W_1}_2$. The true constant lies between the two bounds.
-
-\paragraph{What quantization can do to the bound.} Rounding moves each weight by at most $s/2$, so for an $m \times n$ matrix $\bigl|\norm{Q_b(W)}_2 - \norm{W}_2\bigr| \le \norm{Q_b(W) - W}_2 \le \tfrac{s}{2}\sqrt{mn}$. The bound can therefore move in either direction; whether it moves by a meaningful amount is an empirical question.
-
-\subsection{FGSM attack}
-
-For an image $x$ with label $y$ and loss $\ell$, the attack is $x_{\mathrm{adv}} = \mathrm{clip}_{[0,1]}\bigl(x + \epsilon\, \mathrm{sign}(\nabla_x \ell(f(x), y))\bigr)$ \citep{goodfellow2015explaining}. Each model is attacked with its own gradients (white box); a quantized model is attacked through its quantized weights. FGSM perturbations are bounded in $\ell_\infty$, while the Lipschitz bounds are in $\ell_2$; an $\ell_\infty$ perturbation of size $\epsilon$ has $\ell_2$ norm at most $\epsilon\sqrt{d} = 28\epsilon$.
+\paragraph{Attacks.} FGSM: $x_{\mathrm{adv}} = \mathrm{clip}_{[0,1]}(x + \epsilon\,\mathrm{sign}(\nabla_x \ell(f(x), y)))$. PGD \citep{madry2018towards}: 20 steps of size $2.5\epsilon/20$ from a uniform random start, projected onto the $\epsilon$-ball and $[0,1]$, scored at the last iterate. The random start is shared by all models. Each model is attacked through its own (quantized) weights.
 
 \section{Experimental setup}
 \label{sec:setup}
 
-\paragraph{Metrics.} (i) Clean accuracy on the validation split. (ii) FGSM accuracy, the fraction of validation images still classified correctly after the attack, at $\epsilon \in \{0.05, 0.1, 0.2\}$; $\epsilon = 0.1$ is the headline value. (iii) The Lipschitz upper bound for every model and the lower bound for the MLPs.
+\paragraph{Metrics.} Clean accuracy; FGSM and PGD accuracy at $\epsilon \in \{0.025, 0.05, \dots, 0.2\}$ with $\epsilon = 0.1$ as the headline; the bounds above.
 
-\paragraph{Validation protocol.} Cross-validation for the baseline is run inside the $50{,}000$ training images only. The validation split is used for reporting and, later, for selecting the MLP's weight decay. No preprocessing step is fit to data. The test set is used once, at the end.
+\paragraph{Protocol.} Everything was developed on the validation split. Two rules were written in the early draft before these runs existed. \emph{Selection:} among weight decays whose mean validation clean accuracy is within one point of the best, take the highest mean validation FGSM accuracy at $\epsilon = 0.1$. \emph{Margin:} a quantization effect counts as material only beyond $\pm 1$ percentage point. After the selection, the attack settings and the analysis code were frozen, the test set was scored in a single run, and the tables and figures below were generated from it. Validation and test agree throughout (for example, \ifour{} minus \fp{} PGD accuracy at $\epsilon = 0.1$, $\lambda = 10^{-3}$: $+5.5$ $[+4.5, +6.8]$ on validation, $+5.5$ $[+4.4, +6.6]$ on test).
 
-\paragraph{Error bars.} \emph{Baseline.} Logistic regression is a convex problem and all three cross-validation repeats selected the same $C$, so its three runs are identical and there is no seed spread. Its error bar is a percentile bootstrap: the $10{,}000$ validation images are resampled with replacement $2{,}000$ times, and we report the $2.5$th and $97.5$th percentiles of the resampled accuracy. \emph{MLPs.} We report the mean and sample standard deviation over three seeds. The sampling error of the validation set itself is at most $0.5$ percentage points (binomial standard error at $n = 10{,}000$). \emph{Quantization effects.} A quantized model and its \fp{} parent are the same trained network, so we also report the per-seed difference (\ifour{} minus \fp{}) and its standard deviation over seeds. A difference smaller than its spread is called a tie.
+\paragraph{Error bars.} Accuracy levels carry a 95\% interval from a two-level bootstrap ($5{,}000$ resamples): the test images are resampled, and for the MLPs the five seeds are resampled as well. The baseline is one deterministic model (all cross-validation repeats chose the same $C$), so only images are resampled. \emph{Paired comparison.} A quantized model and its \fp{} parent are the same network scored on the same images, so the effect of quantization is the mean per-image difference in correctness, with the same two-level bootstrap applied to the differences. An effect is \emph{material} if its interval lies entirely beyond $\pm 1$ point, \emph{absent} if entirely within, and \emph{inconclusive} otherwise.
 
-\paragraph{Reproducibility.} Code and saved results are at \url{https://github.com/nayanp38/ESE5420_final_project}. All seeds are fixed; the tables and figures in this draft are generated from the saved result files by a script.
-
-\section{Preliminary results}
+\section{Results}
 \label{sec:results}
 
-All numbers in this section are on the validation split.
-
-\subsection{Baseline}
-
 \begin{table}[t]
-  \caption{Tuning the baseline. Mean stratified 5-fold cross-validation accuracy of logistic regression inside the $50{,}000$ training images, averaged over three fold-shuffle seeds; the fold standard error is the standard deviation over the five folds divided by $\sqrt{5}$. $C = 0.1$ is selected in every repeat; $C = 1$ is within about one standard error of it.}
-  \label{tab:cv}
-  \centering
-  \small
-  \input{tables/cv}
-\end{table}
-
-\begin{table}[t]
-  \caption{Baseline result. Logistic regression ($C = 0.1$) on the $10{,}000$ validation images, at three weight precisions. Brackets are 95\% bootstrap intervals ($2{,}000$ resamples of the validation images). $L$ is the exact Lipschitz constant of the logits (spectral norm of the weights). \ieight{} matches \fp{}; \ifour{} costs about half a point of clean accuracy and two points of FGSM accuracy at $\epsilon = 0.05$.}
-  \label{tab:baseline}
-  \centering
-  \small
-  \input{tables/baseline}
-\end{table}
-
-Cross-validation selected $C = 0.1$ in all three repeats (Table~\ref{tab:cv}). The margin over $C = 1$ is $0.14$ points, about one fold standard error, so the two are a tie in cross-validation; we keep $C = 0.1$ because the selection rule was fixed in advance. Refit on the full training split, the baseline reaches $91.8\%$ clean accuracy, 95\% interval $[91.3, 92.3]$ (Table~\ref{tab:baseline}). It is very fragile: FGSM accuracy is $49.2\%$ at $\epsilon = 0.05$, $6.6\%$ $[6.2, 7.1]$ at $\epsilon = 0.1$, and one image in $10{,}000$ at $\epsilon = 0.2$.
-
-\subsection{Weight decay, the Lipschitz bound and FGSM accuracy}
-
-\begin{table}[t]
-  \caption{MLP results on the validation split, mean $\pm$ standard deviation over three seeds. Weight decay lowers both Lipschitz bounds and raises FGSM accuracy at $\epsilon = 0.1$; \ieight{} rows match their \fp{} rows; \ifour{} rows differ by a few points in FGSM accuracy, in a direction that depends on weight decay.}
-  \label{tab:mlp}
+  \caption{Model comparison on the test set, full-precision weights. $\pm$ is half the width of the 95\% bootstrap interval (images and, for MLPs, five seeds). $\star$ marks the weight decay selected on validation. Bounds are means over seeds (seed SD about 6\% of the mean at most); the lower bound is the largest input-Jacobian norm over validation images. Weight decay lowers every bound and raises accuracy under attack. Logistic regression has the smallest bounds and the lowest robust accuracy.}
+  \label{tab:comparison}
   \centering
   \footnotesize
-  \setlength{\tabcolsep}{4pt}
-  \input{tables/mlp}
+  \setlength{\tabcolsep}{3.5pt}
+  \input{tables/comparison}
 \end{table}
+
+\paragraph{The attack code passes two checks.} First, without the $[0,1]$ clip, we can calculate the baseline's worst-case accuracy exactly, which the classifier shouldn't underperform with any attack. PGD lands within $1.2$ points above it at every $\epsilon$ and FGSM within $4.2$, and neither ever falls below (Table~\ref{tab:check}). Second, PGD accuracy should not exceed FGSM accuracy: this holds in all 672 (model, precision, $\epsilon$) cases on the test set, and in 670 of 672 on validation, the two exceptions being one image each. At $\epsilon = 0.1$ PGD is $2$ to $8$ points stronger. The clip matters on MNIST, where most pixels sit at 0 or 1 and can move only one way: at $\epsilon = 0.05$ the baseline keeps $47.6\%$ with the clip and $16.4\%$ without.
+
+\begin{table}[t]
+  \caption{Check of the attack code on logistic regression (test set, \fp{}, accuracy in \%). Without the clip the exact robust accuracy is known; both attacks sit just above it, as they must.}
+  \label{tab:check}
+  \centering
+  \footnotesize
+  \input{tables/lr_check}
+\end{table}
+
+\paragraph{Model comparison.} On validation the rule selected $\lambda = 10^{-3}$: its clean accuracy ($97.2\%$) is within one point of the best ($97.7\%$ at $\lambda = 0$), and its FGSM accuracy ($56.7\%$) is the highest among eligible settings; $\lambda = 10^{-2}$ is $4.7$ points below the best clean accuracy and not eligible. On the test set (Table~\ref{tab:comparison}) the selected MLP reaches $97.5\%$ clean and $50.5\%$ PGD accuracy at $\epsilon = 0.1$, against $92.5\%$ and $4.6\%$ for the baseline. These improvements are far from the uncertainty intervals.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{figures/key_figure.pdf}
-  \caption{Key figure (first version). FGSM accuracy at $\epsilon = 0.1$ against the Lipschitz upper bound, on the validation split. Points are means over three seeds and bars are $\pm 1$ standard deviation; the baseline has no seed spread. Within the MLP family a smaller bound goes with higher robust accuracy, and the three precisions of each model sit almost on top of each other. The bound does not rank models across families: logistic regression has a small bound and the lowest robust accuracy.}
+  \includegraphics[width=0.9\linewidth]{figures/key_figure.pdf}
+  \caption{Key figure. PGD accuracy at $\epsilon = 0.1$ (test set) against the $\ell_2$ bound (left) and the $\ell_\infty$ bound (right). Vertical bars are 95\% intervals, horizontal bars the seed SD of the bound. Within the MLP family a smaller bound goes with higher robust accuracy. Left: the four precisions of a model share one bound. Right: per-tensor \ifour{} (triangles) moves to a smaller $\ell_\infty$ bound and a higher accuracy. Neither bound ranks logistic regression correctly.}
   \label{fig:key}
 \end{figure}
 
-Weight decay does what the Lipschitz argument predicts (Table~\ref{tab:mlp}, Figure~\ref{fig:key}). Going from $\lambda = 0$ to $10^{-2}$ lowers the upper bound from $30.2 \pm 0.5$ to $4.2 \pm 0.04$ and the lower bound from $16.7 \pm 0.9$ to $3.6 \pm 0.02$. The old lower bound is about four times the new upper bound, so the true constant falls by at least that factor. FGSM accuracy at $\epsilon = 0.1$ rises from $28.5 \pm 0.6\%$ to $58.2 \pm 2.9\%$. The price is clean accuracy, which falls from $97.7\%$ to $93.0\%$. The two largest weight decays are a tie at $\epsilon = 0.1$ ($55.9 \pm 3.3\%$ against $58.2 \pm 2.9\%$), and which is better depends on the attack size: $\lambda = 10^{-3}$ is best at $\epsilon = 0.05$ ($87.2 \pm 0.1\%$) and $\lambda = 10^{-2}$ is best at $\epsilon = 0.2$ ($9.4 \pm 1.3\%$).
+\paragraph{Quantization does not raise the Lipschitz bound.} \ieight{} changes nothing: it moves no bound by more than $0.5\%$, and over every model, attack and $\epsilon$ the largest paired difference from \fp{} is $0.18$ points, all inside the margin. \ifour{} changes the spectral-norm bound by $-1.3\%$ to $+1.5\%$ (Table~\ref{tab:quant}).
 
-The bound orders the MLPs but not the two model families. Logistic regression has $L = 7.6$, below even the \emph{lower} bound of the two least-regularized MLPs, yet its FGSM accuracy at $\epsilon = 0.1$ is $6.6\%$, below all four. A Lipschitz constant limits how fast the logits can move; whether a prediction flips also depends on the margin between the top two logits, which the bound does not see.
+\paragraph{Per-tensor \ifour{}: a gain with weight decay.} Per-tensor \ifour{} costs $0.2$ to $0.6$ points of clean accuracy for the MLPs, inside the margin, and $0.8$ $[0.5, 1.1]$ for the baseline. Under PGD at $\epsilon = 0.1$ it produces no loss from quantization for any model. For the three weight-decayed MLPs it produces a material \emph{gain}: $+3.5$ $[+2.0, +4.8]$, $+5.5$ $[+4.4, +6.6]$ and $+1.8$ $[+1.2, +2.5]$ points, positive in all fifteen seeds. FGSM agrees ($+3.3$, $+4.4$, $+1.3$). The gain peaks at $\epsilon$ between $0.1$ and $0.15$ (Figure~\ref{fig:eps}, right). For the unregularized MLP the seeds disagree ($-3.0$ to $+3.5$ points at $\epsilon = 0.1$) and the effect is inconclusive up to $\epsilon = 0.125$ and absent beyond. Under PGD, only the baseline shows a material loss from quantization, and only at the smallest attack size: it loses $1.9$ $[1.4, 2.4]$ points at $\epsilon = 0.025$. At $\epsilon = 0.05$ its loss of $1.1$ $[0.5, 1.7]$ points is inconclusive, and from $\epsilon = 0.075$ up there is none. No MLP shows a material loss at any $\epsilon$ under either attack.
 
-\subsection{Quantization}
+\begin{table}[t]
+  \caption{Effect of \ifour{} quantization, paired with the \fp{} parent on the same test images. \textbf{Bold}: interval entirely beyond the $\pm 1$ point margin (material). $^{\circ}$: entirely inside it (absent). Otherwise inconclusive. Right: change in the spectral-norm bound and in the mean first-layer row $\ell_1$ norm, and the share of weights rounded to zero. Per-tensor \ifour{} raises PGD accuracy for every weight-decayed MLP, zeroes most weights and cuts row $\ell_1$ norms by a quarter; per-row \ifour{} does much less of each.}
+  \label{tab:quant}
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \input{tables/quantization}
+\end{table}
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{figures/int4_minus_fp32.pdf}
-  \caption{Effect of \ifour{} quantization on FGSM accuracy: \ifour{} minus \fp{}, in percentage points, on the validation split. Circles are individual seeds (the same trained network before and after rounding), bars are their means, and the diamond is the baseline (one deterministic model). \ifour{} hurts the unregularized models at $\epsilon = 0.05$ and appears to help the weight-decayed MLPs at larger $\epsilon$.}
-  \label{fig:diff}
+  \includegraphics[width=0.9\linewidth]{figures/epsilon.pdf}
+  \caption{Left: PGD accuracy of the full-precision models against attack size (test set); bands are 95\% intervals. Right: per-tensor \ifour{} minus \fp{} PGD accuracy, paired on the same images, with 95\% bands; same colours. With weight decay the difference rises above the one-point margin; without it (lightest blue) the band is wide and straddles zero.}
+  \label{fig:eps}
 \end{figure}
 
-\paragraph{\ieight{} changes nothing measurable.} Across every model, seed and attack size, the mean \ieight{} minus \fp{} difference in clean or FGSM accuracy is at most $0.15$ points in absolute value, and the upper bound moves by at most $0.02$.
+\paragraph{The gain comes from pruning.} The gain is not an artifact of a weak attack, since it is as large under PGD as under FGSM. The $\ell_2$ bound cannot explain it, because it does not move. The $\ell_1$ norms do. With one scale per matrix, every weight below $\max|W|/14$ rounds to zero, which is $73$ to $84\%$ of the MLP weights. The mean row $\ell_1$ norm of the first layer falls by $24$ to $32\%$ and the $\ell_\infty$ bound by $6$ to $16\%$ (Figure~\ref{fig:key}, right). An $\ell_\infty$ attack moves a hidden unit by at most $\epsilon$ times its row $\ell_1$ norm, so the rounded network is provably harder to move. The certificate confirms this without any attack: for $\lambda = 10^{-2}$ the certified accuracy at $\epsilon = 0.025$ rises from $41.2\%$ to $51.5\%$ ($+10.3$ $[+9.4, +11.2]$). For the baseline, where the answer is exact, \ifour{} cuts row $\ell_1$ norms by only $7\%$ and the exact robust accuracy moves by $-1.8$, $+1.4$ and $-0.2$ points at $\epsilon = 0.025$, $0.05$ and $0.1$: no consistent gain.
 
-\paragraph{\ifour{} barely moves the bound.} The upper bound changes by $+1.5\%$, $+1.4\%$, $+0.1\%$ and $-0.9\%$ for the four weight decays in increasing order, and by $+1.1\%$ for logistic regression. The first half of the question therefore has a preliminary answer: quantization does not raise the Lipschitz bound by a meaningful amount in this setting.
+\paragraph{Per-row \ifour{}: a small loss from quantization without weight decay.} Per-row scales are the control for this explanation. They zero fewer weights ($28$ to $55\%$), cut row $\ell_1$ norms by only $2$ to $6\%$, and the gain mostly disappears ($+0.9$ $[+0.0, +1.9]$ and $+0.3$ $[-0.0, +0.7]$ for the two largest weight decays). With low weight decay there is a loss instead: at $\epsilon = 0.075$ the MLPs with $\lambda = 0$ and $10^{-4}$ lose $1.9$ $[1.1, 2.7]$ and $2.7$ $[2.1, 3.3]$ points of PGD accuracy, in all ten seeds, while those with $\lambda = 10^{-3}$ and $10^{-2}$ lose nothing at any $\epsilon$.
 
-\paragraph{\ifour{} costs a little clean accuracy.} The loss is $0.2$ to $0.4$ points for the MLPs, consistent in sign across all twelve trained networks, and $0.5$ points for logistic regression.
+\paragraph{Weight decay protects a little and helps a lot.} Weight decay therefore does protect against quantization, but only under per-row scales and only against a loss of two to three points. Its direct effect is far larger, and is what the Lipschitz argument predicts. From $\lambda = 0$ to $10^{-2}$ the $\ell_2$ upper bound falls from $30.4$ to $4.1$, the lower bound from $16.4$ to $3.5$, and PGD accuracy at $\epsilon = 0.1$ rises from $21.0\%$ to $57.3\%$, at a cost of $4.2$ points of clean accuracy (Table~\ref{tab:comparison}). The rise is $36$ to $38$ points at every precision. The two largest weight decays differ under PGD at $\epsilon = 0.1$ ($50.5 \pm 2.2$ against $57.3 \pm 2.3$) but are a tie under FGSM ($58.1 \pm 2.1$ against $60.1 \pm 2.0$), and $\lambda = 10^{-3}$ is the better of the two at $\epsilon = 0.05$ (Figure~\ref{fig:eps}, left).
 
-\paragraph{The effect of \ifour{} on FGSM accuracy depends on weight decay.} Figure~\ref{fig:diff} shows the per-seed differences. At $\epsilon = 0.05$, \ifour{} lowers FGSM accuracy of the unregularized MLP by $2.9 \pm 0.7$ points (all three seeds negative) and of logistic regression by $2.0$ points; with any weight decay the difference is a tie ($-0.5 \pm 0.7$, $+0.4 \pm 0.5$, $-0.2 \pm 0.3$). Read alone, this supports the hypothesis that weight decay protects against quantization. At $\epsilon = 0.1$ and $0.2$, however, \ifour{} networks with $\lambda \ge 10^{-3}$ score \emph{higher} than their \fp{} parents: $+3.8 \pm 1.2$ and $+1.7 \pm 0.9$ points at $\epsilon = 0.1$, and $+1.9 \pm 0.3$ and $+2.3 \pm 0.2$ at $\epsilon = 0.2$, positive in every seed. For the unregularized MLP at $\epsilon = 0.1$ the difference is a tie ($-1.6 \pm 3.0$).
+\paragraph{The bounds do not rank model families.} Logistic regression has the smallest $\ell_2$ bound and also the smallest $\ell_\infty$ bound ($108$ against $250$ to $2{,}515$), yet it is the easiest model to fool. Matching the norm to the attack is therefore not enough. Margins do not rescue the ranking either: the median logit margin on validation images is $4.3$ for the baseline and falls from $10.3$ to $3.4$ across the MLPs as weight decay grows, so the most robust MLP has the smallest margin. What differs is tightness. The baseline's bound is exact, while the MLP's product of norms is an overestimate: at $\epsilon = 0.025$ the $\lambda = 10^{-2}$ MLP is certified on $41.2\%$ of images but survives PGD on $89.6\%$. Comparing bounds across families compares an exact number with a loose one.
 
-\paragraph{Caveats.} We do not yet believe the apparent gain. FGSM takes a single gradient step, and a model can look robust to it because its gradients are less useful, not because it is harder to fool \citep{athalye2018obfuscated}. Coarse rounding makes many small weights exactly zero, which could produce either a real, slight smoothing (the Jacobian lower bound does fall under \ifour{} for $\lambda \ge 10^{-3}$, from $6.40$ to $6.18$ and from $3.56$ to $3.47$) or a one-step artifact. Three seeds also give a poor estimate of the spread. The stronger attack and the paired analysis in Section~\ref{sec:remaining} are designed to settle this.
-
-\section{Remaining work}
-\label{sec:remaining}
-
-\subsection{Experiments to run before Analysis Complete (30 November)}
-
-\begin{enumerate}
-  \item \textbf{Paired bootstrap of \ifour{} minus \fp{}.} Save per-image correctness and resample images once for both models, so the interval is on the difference itself. We will state in advance the size of effect that counts (proposed: one percentage point), so that a null result can be reported as ``no loss larger than this''.
-  \item \textbf{A stronger attack (PGD).} Repeat the robustness evaluation with projected gradient descent \citep{madry2018towards} at the same $\epsilon$ values. If the \ifour{} gain survives it is real; if it disappears it was an artifact of the one-step attack.
-  \item \textbf{Per-row \ifour{} quantization.} Give each output unit its own scale. Same number of bits, smaller rounding error; this separates ``four bits'' from ``this rounding scheme'' and tests whether zeroed small weights drive the \ifour{} effect.
-  \item \textbf{Accuracy against attack size.} Extend the three attack sizes already measured to a finer grid and plot accuracy against $\epsilon$ for each setting.
-  \item \textbf{Select weight decay and score the test set once.} Choose one weight decay on the validation split with a rule fixed beforehand (proposed: the highest FGSM accuracy at $\epsilon = 0.1$ among settings within one point of the best clean accuracy), then report every final number on the $10{,}000$ test images, once.
-  \item \textbf{If time allows.} Five seeds instead of three; logit-margin distributions, to explain why the bound fails across model families; Fashion-MNIST.
-\end{enumerate}
-
-\subsection{Outline of the remaining sections}
+\section{Limitations}
+\label{sec:limits}
 
 \begin{itemize}
-  \item \textbf{Results (final).} Table~\ref{tab:mlp} and Figure~\ref{fig:key} redone on the test set, with the baseline in every table; paired intervals for each quantization effect; FGSM and PGD side by side; accuracy-against-$\epsilon$ curves.
-  \item \textbf{Discussion.} Why weight decay dominates quantization; why the bound ranks models within a family but not across families; how tight the bound is.
-  \item \textbf{Limitations.} One small architecture and one easy dataset; a cheap bound, not a tight one such as LipSDP \citep{fazlyab2019efficient}; weight-only post-training quantization; attacks, not certificates.
-  \item \textbf{Conclusion.} A direct answer to the title question, with effect sizes and intervals.
+  \item \textbf{One dataset, one small model.} MNIST is easy and its pixels saturate, which makes the clip unusually important. A 256-unit MLP has two layers, so there is little depth for rounding error to be amplified, the mechanism behind the loss reported by \citet{lin2019defensive}.
+  \item \textbf{Weight-only, post-training quantization.} Deployed \ifour{} models also quantize activations and are often trained with quantization in the loop. Our result is about rounding weights, not about integer inference.
+  \item \textbf{Attacks give upper bounds.} PGD with 20 steps and one start is not the strongest attack; true robust accuracy lies between the certified and the PGD figures, and for the MLPs that gap is wide. Only the baseline has an exact answer, and only without the clip.
+  \item \textbf{The mechanism is supported, not isolated.} Zeroed weights, lower $\ell_1$ norms and higher certified accuracy all point the same way, and the per-row control removes the gain. We did not run the direct test, which is to zero the same weights and leave the rest unrounded.
+  \item \textbf{Five seeds.} Resampling five seeds understates seed-to-seed uncertainty somewhat, and the unregularized MLP shows how much seeds can disagree. The one-point margin was fixed in advance but is a judgement.
+  \item \textbf{Cheap bounds.} Products of norms are loose for the MLP. A tighter bound such as LipSDP \citep{fazlyab2019efficient} might rank the two families correctly; ours do not.
+  \item \textbf{An untuned recipe.} Only weight decay was varied, on a coarse grid; the selection rule used FGSM, and under PGD at $\epsilon = 0.1$ the ineligible $\lambda = 10^{-2}$ is more robust.
 \end{itemize}
+
+\section{Conclusion}
+
+Does quantization make a small network easier to fool? On MNIST, no. \ieight{} rounding changes neither the bounds nor the accuracy under attack. Per-tensor \ifour{} rounding leaves the $\ell_2$ Lipschitz bound within $2\%$, costs about half a point of clean accuracy, and causes no loss of PGD accuracy beyond one point for any MLP. Only the linear baseline loses about two points, at the smallest attack size. With weight decay it makes the network harder to fool, by $1.8$ to $5.5$ points at $\epsilon = 0.1$, because coarse per-tensor rounding prunes most weights and shrinks the $\ell_1$ norms that an $\ell_\infty$ attack acts through. Per-row \ifour{} rounding prunes less, gives no such gain, and costs the two least regularized MLPs about two points at small $\epsilon$. Weight decay removes that loss, so it does protect against quantization, but its main value is robustness itself: it raises PGD accuracy from $21\%$ to $57\%$, an effect several times larger than anything quantization does.
+
+\begin{ack}
+\textbf{AI use statement.} Claude was used to help create the create experiment and visualization code, and to draft/revise the paper content in NeurIPS style. 
+\end{ack}
 
 \bibliographystyle{plainnat}
 \bibliography{references}

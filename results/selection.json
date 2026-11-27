@@ -1,0 +1,67 @@
+{
+ "selection_rule": "Among MLP weight decays whose mean validation clean accuracy (fp32, over seeds) is within one point of the best, take the highest mean validation FGSM accuracy at epsilon = 0.1.",
+ "candidates": [
+  {
+   "wd": 0.0,
+   "clean": 0.9772599935531616,
+   "fgsm": 0.2806400001049042,
+   "eligible": true
+  },
+  {
+   "wd": 0.0001,
+   "clean": 0.9766600012779236,
+   "fgsm": 0.31761999130249025,
+   "eligible": true
+  },
+  {
+   "wd": 0.001,
+   "clean": 0.9718400120735169,
+   "fgsm": 0.5673800110816956,
+   "eligible": true
+  },
+  {
+   "wd": 0.01,
+   "clean": 0.9301399946212768,
+   "fgsm": 0.5876799941062927,
+   "eligible": false
+  }
+ ],
+ "selected_weight_decay": 0.001,
+ "margin_rule": "A quantization effect (quantized minus fp32 accuracy, paired on the same images) is 'material' if its 95% interval lies entirely beyond +/- one point, 'no material effect' if the interval lies entirely within +/- one point, and 'inconclusive' otherwise.",
+ "margin": 0.01,
+ "frozen": {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "weight_decays": [
+   0.0,
+   0.0001,
+   0.001,
+   0.01
+  ],
+  "epsilons": [
+   0.025,
+   0.05,
+   0.075,
+   0.1,
+   0.125,
+   0.15,
+   0.175,
+   0.2
+  ],
+  "precisions": [
+   "fp32",
+   "int8",
+   "int4",
+   "int4-row"
+  ],
+  "pgd_steps": 20,
+  "pgd_step_size": "2.5 * eps / steps",
+  "pgd_start": "uniform, seed 0, shared by all models",
+  "headline_epsilon": 0.1
+ }
+}

@@ -1,0 +1,14 @@
+\begin{tabular}{lccccccccc}
+\toprule
+ & & FGSM & \multicolumn{3}{c}{PGD accuracy (\%)} & \multicolumn{2}{c}{$\ell_2$ bound} & $\ell_\infty$ \\
+\cmidrule(lr){4-6} \cmidrule(lr){7-8}
+Model & Clean (\%) & $\epsilon{=}0.1$ & $\epsilon{=}0.05$ & $\epsilon{=}0.1$ & $\epsilon{=}0.2$ & upper & lower & bound \\
+\midrule
+Logistic regression & 92.5 $\pm$ 0.5 & 6.8 $\pm$ 0.5 & 47.6 $\pm$ 1.0 & 4.6 $\pm$ 0.4 & 0.0 $\pm$ 0.0 & 7.6 & 7.6 & 108 \\
+\addlinespace
+MLP, $\lambda = 0$ & 98.0 $\pm$ 0.3 & 28.7 $\pm$ 1.0 & 77.5 $\pm$ 1.0 & 21.0 $\pm$ 0.9 & 0.1 $\pm$ 0.1 & 30.4 & 16.4 & 2515 \\
+MLP, $\lambda = 10^{-4}$ & 98.0 $\pm$ 0.3 & 32.3 $\pm$ 1.2 & 80.5 $\pm$ 1.1 & 24.1 $\pm$ 1.1 & 0.2 $\pm$ 0.1 & 24.2 & 13.2 & 1951 \\
+MLP, $\lambda = 10^{-3}$$^{\star}$ & 97.5 $\pm$ 0.3 & 58.1 $\pm$ 2.1 & 88.0 $\pm$ 0.6 & 50.5 $\pm$ 2.2 & 1.7 $\pm$ 0.3 & 11.0 & 6.4 & 736 \\
+MLP, $\lambda = 10^{-2}$ & 93.8 $\pm$ 0.4 & 60.1 $\pm$ 2.0 & 82.9 $\pm$ 0.8 & 57.3 $\pm$ 2.3 & 5.2 $\pm$ 0.8 & 4.1 & 3.5 & 250 \\
+\bottomrule
+\end{tabular}

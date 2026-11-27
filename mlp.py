@@ -1,12 +1,10 @@
-"""Comparison: two-layer MLPs at each weight decay x seed, quantized fp32/int8/int4.
+"""Comparison: train two-layer MLPs at each weight decay x seed and save them.
 
-Training recipe is fixed in advance (not tuned): SGD, momentum 0.9, lr 0.05, batch 128,
-15 epochs, coupled L2 weight decay on all parameters. All scores on the validation split.
+The training recipe is fixed in advance (not tuned): SGD, momentum 0.9, lr 0.05, batch 128,
+15 epochs, coupled L2 weight decay on all parameters. Scoring is done by evaluate.py.
 """
-import json
 import os
 
-import numpy as np
 import torch
 import torch.nn.functional as F
 
@@ -33,27 +31,13 @@ def train(wd, seed, Xtr, ytr):
 
 def main():
     torch.set_num_threads(8)
-    os.makedirs("results", exist_ok=True)
+    os.makedirs(C.MODEL_DIR, exist_ok=True)
     Xtr, ytr, Xv, yv = (torch.tensor(a) for a in C.load_train_val())
-    runs = []
     for wd in C.WEIGHT_DECAYS:
         for seed in C.SEEDS:
             model = train(wd, seed, Xtr, ytr)
-            run = {"wd": wd, "seed": seed, "quant": {}}
-            for qname, bits in C.BITS.items():
-                qm = C.quantize_weights(model, bits)
-                entry = {"clean_acc": C.accuracy(qm, Xv, yv),
-                         "lipschitz_upper": C.spectral_bound(qm),
-                         "lipschitz_lower": C.jacobian_lower_bound(qm, Xv),
-                         "fgsm": {str(e): float(C.fgsm_correct(qm, Xv, yv, e).mean())
-                                  for e in C.EPSILONS}}
-                run["quant"][qname] = entry
-                print(f"wd {wd:g} seed {seed} {qname}: clean {entry['clean_acc']:.4f} "
-                      f"L in [{entry['lipschitz_lower']:.2f}, {entry['lipschitz_upper']:.2f}] "
-                      f"FGSM@0.1 {entry['fgsm']['0.1']:.4f}", flush=True)
-            runs.append(run)
-    with open("results/mlp.json", "w") as f:
-        json.dump({"epochs": EPOCHS, "lr": LR, "batch": BATCH, "runs": runs}, f, indent=1)
+            torch.save(model.state_dict(), f"{C.MODEL_DIR}/{C.mlp_id(wd, seed)}.pt")
+            print(f"wd {wd:g} seed {seed}: validation accuracy {C.accuracy(model, Xv, yv):.4f}", flush=True)
 
 
 if __name__ == "__main__":

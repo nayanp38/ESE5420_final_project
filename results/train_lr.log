@@ -1,0 +1,6 @@
+fold seed 0: best C = 0.1, CV accuracy 0.9207
+fold seed 1: best C = 0.1, CV accuracy 0.9209
+fold seed 2: best C = 0.1, CV accuracy 0.9211
+fold seed 3: best C = 0.1, CV accuracy 0.9217
+fold seed 4: best C = 0.1, CV accuracy 0.9208
+chosen C = 0.1; saved results/models/lr.npz

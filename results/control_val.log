@@ -1,0 +1,22 @@
+lr: PGD@0.1  int4 0.0435  prune 0.0553  round 0.0321  int4-row 0.0381  prune-row 0.0537  round-row 0.0315
+mlp_wd0_s0: PGD@0.1  int4 0.1852  prune 0.2476  round 0.1614  int4-row 0.1888  prune-row 0.2197  round-row 0.1859
+mlp_wd0_s1: PGD@0.1  int4 0.1778  prune 0.2504  round 0.1552  int4-row 0.1913  prune-row 0.2180  round-row 0.1836
+mlp_wd0_s2: PGD@0.1  int4 0.2254  prune 0.2809  round 0.1642  int4-row 0.1909  prune-row 0.2126  round-row 0.1816
+mlp_wd0_s3: PGD@0.1  int4 0.2251  prune 0.2730  round 0.1571  int4-row 0.1768  prune-row 0.1954  round-row 0.1705
+mlp_wd0_s4: PGD@0.1  int4 0.2234  prune 0.2888  round 0.1662  int4-row 0.1916  prune-row 0.2055  round-row 0.1909
+mlp_wd0.0001_s0: PGD@0.1  int4 0.2544  prune 0.3144  round 0.1954  int4-row 0.2169  prune-row 0.2555  round-row 0.2058
+mlp_wd0.0001_s1: PGD@0.1  int4 0.2716  prune 0.3284  round 0.2049  int4-row 0.2272  prune-row 0.2578  round-row 0.2205
+mlp_wd0.0001_s2: PGD@0.1  int4 0.2802  prune 0.3301  round 0.1959  int4-row 0.2312  prune-row 0.2405  round-row 0.2209
+mlp_wd0.0001_s3: PGD@0.1  int4 0.2545  prune 0.3251  round 0.1811  int4-row 0.2129  prune-row 0.2346  round-row 0.2049
+mlp_wd0.0001_s4: PGD@0.1  int4 0.2772  prune 0.3404  round 0.1938  int4-row 0.2111  prune-row 0.2352  round-row 0.2092
+mlp_wd0.001_s0: PGD@0.1  int4 0.5462  prune 0.5844  round 0.4551  int4-row 0.5091  prune-row 0.5256  round-row 0.4732
+mlp_wd0.001_s1: PGD@0.1  int4 0.5486  prune 0.6056  round 0.4518  int4-row 0.5114  prune-row 0.5414  round-row 0.4744
+mlp_wd0.001_s2: PGD@0.1  int4 0.4892  prune 0.5622  round 0.3930  int4-row 0.4615  prune-row 0.4787  round-row 0.4240
+mlp_wd0.001_s3: PGD@0.1  int4 0.5849  prune 0.6333  round 0.4430  int4-row 0.5161  prune-row 0.5430  round-row 0.4804
+mlp_wd0.001_s4: PGD@0.1  int4 0.5533  prune 0.6178  round 0.4283  int4-row 0.5027  prune-row 0.5352  round-row 0.4623
+mlp_wd0.01_s0: PGD@0.1  int4 0.5844  prune 0.6143  round 0.5118  int4-row 0.5652  prune-row 0.5816  round-row 0.5440
+mlp_wd0.01_s1: PGD@0.1  int4 0.5861  prune 0.6233  round 0.5109  int4-row 0.5769  prune-row 0.5893  round-row 0.5585
+mlp_wd0.01_s2: PGD@0.1  int4 0.5474  prune 0.5781  round 0.4845  int4-row 0.5237  prune-row 0.5371  round-row 0.5004
+mlp_wd0.01_s3: PGD@0.1  int4 0.5700  prune 0.6104  round 0.4951  int4-row 0.5616  prune-row 0.5760  round-row 0.5409
+mlp_wd0.01_s4: PGD@0.1  int4 0.5971  prune 0.6220  round 0.5387  int4-row 0.5876  prune-row 0.5975  round-row 0.5731
+wrote results/val_control_summary.json and val_control_correct.npz

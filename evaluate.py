@@ -56,12 +56,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--split", choices=["val", "test"], required=True)
     args = ap.parse_args()
-    out_json, out_npz = f"results/{args.split}_summary.json", f"results/{args.split}_correct.npz"
+    out_json, out_npz = f"{C.RESULTS_DIR}/{args.split}_summary.json", f"{C.RESULTS_DIR}/{args.split}_correct.npz"
     if args.split == "test":
-        if not os.path.exists("results/selection.json"):
+        if not os.path.exists(f"{C.RESULTS_DIR}/selection.json"):
             sys.exit("Refusing to touch the test set: run select_model.py first (fixes every choice).")
-        if os.path.exists(out_json):
-            sys.exit("Refusing to touch the test set again: results/test_summary.json exists.")
+        # The committed results/ always counts, so a rerun into another RESULTS_DIR cannot
+        # score the test set a second time.
+        for done in {out_json, "results/test_summary.json"}:
+            if os.path.exists(done):
+                sys.exit(f"Refusing to touch the test set again: {done} exists.")
         print("*** Scoring the MNIST test set. This is the single allowed run. ***", flush=True)
 
     torch.set_num_threads(8)

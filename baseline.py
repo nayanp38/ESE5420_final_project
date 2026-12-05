@@ -42,7 +42,7 @@ def main():
     clf = fitted[chosen]
     np.savez(f"{C.MODEL_DIR}/lr.npz", coef=clf.coef_.astype(np.float32),
              intercept=clf.intercept_.astype(np.float32))
-    with open("results/cv.json", "w") as f:
+    with open(f"{C.RESULTS_DIR}/cv.json", "w") as f:
         json.dump({"C_grid": C_GRID, "K": K, "chosen_C": chosen, "repeats": repeats}, f, indent=1)
     print(f"chosen C = {chosen:g}; saved {C.MODEL_DIR}/lr.npz")
 

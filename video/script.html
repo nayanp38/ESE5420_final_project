@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Script: Does quantization make a network easier to fool?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg: #1a1a19; --ink: #f0efec; --ink2: #c3c2b7; --ink3: #8a897f; --line: #383835; --focus: #c98500; --now: #2a2a27; }
+  html { background: var(--bg); }
+  body { margin: 0 auto; padding: 28px 28px 60vh; max-width: 860px; color: var(--ink);
+         font-family: "Latin Modern Roman", "STIX Two Text", Cambria, Georgia, serif; font-size: 25px; line-height: 1.5; }
+  header { position: sticky; top: 0; background: var(--bg); padding: 10px 0 12px; border-bottom: 1px solid var(--line);
+           display: flex; justify-content: space-between; align-items: baseline; gap: 16px; z-index: 2; }
+  header b { font-weight: 400; font-size: 20px; color: var(--ink2); }
+  header span { font-size: 17px; color: var(--ink3); font-variant-numeric: tabular-nums; }
+  h2 { margin: 38px 0 6px; font-size: 17px; font-weight: 400; letter-spacing: .14em; text-transform: uppercase; color: var(--ink3);
+       display: flex; justify-content: space-between; }
+  h2 small { letter-spacing: 0; text-transform: none; font-size: 16px; }
+  .cue { display: grid; grid-template-columns: 54px 1fr; gap: 0 14px; padding: 9px 12px 9px 0; border-left: 4px solid transparent;
+         border-radius: 4px; scroll-margin: 40vh; }
+  .cue i { font-style: normal; font-size: 17px; color: var(--ink3); text-align: right; padding-top: 7px; font-variant-numeric: tabular-nums; }
+  .cue p { margin: 0; }
+  .cue.now { background: var(--now); border-left-color: var(--focus); }
+  .cue.now i { color: var(--focus); }
+  .cue.done p { color: var(--ink3); }
+  footer { margin-top: 44px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 17px; color: var(--ink3); line-height: 1.45; }
+</style>
+</head>
+<body>
+<header><b>Script · press → in the slides window at each number</b><span id="status"></span></header>
+<main id="script"></main>
+<footer>
+  The numbers on the left are the slide steps: say the line after you advance to that step.
+  If the slides are open in the same browser, the current line is highlighted and scrolled into view as you advance.
+  Every figure quoted is from the test set, except section 6, which is the validation-only control.
+</footer>
+<script>
+"use strict";
+/* [section title, [[step, line], ...]] — step numbers match video/slides.html. */
+const SCRIPT = [
+  ["Cover", [
+    [1, "Hi, I'm Nayan Patel, and this is my ESE 5420 final project."]]],
+  ["1 · The question", [
+    [2, "Neural networks are usually compressed before deployment by rounding their weights to a few bits in a process called quantization. It helps models run faster and take less space. But, it costs performance."],
+    [3, "So, after quantization, people usually check that accuracy on normal inputs has not dropped. But there are other important metrics to check."],
+    [4, "Take this example: here, a network reads a digit correctly."],
+    [5, "Change every pixel by at most 10%, and it reads a 9. That is an adversarial attack."],
+    [6, "My question is: does quantization make a small network easier to fool this way? And if it does, does weight decay protect against that?"]]],
+  ["2 · What I did", [
+    [7, "I trained 2 kinds of model on MNIST digits. The baseline is logistic regression."],
+    [8, "The comparison is a 2-layer network, trained at 4 weight decay settings with 5 seeds each."],
+    [9, "I then quantized each trained model's weights."],
+    [10, "To 8 bits,"],
+    [11, "and to 4 bits, using per-tensor,"],
+    [12, "and per-row."],
+    [13, "I measured this in 2 ways. First, a Lipschitz bound, which caps how far the output can move when the input moves."],
+    [14, "Second, accuracy under 2 attacks, FGSM and the stronger PGD, with every pixel allowed to change by 10%."],
+    [15, "Every choice was made on a validation set, and the test set was scored once, at the end."]]],
+  ["3 · Can the attacks be trusted?", [
+    [16, "One check before the results. For logistic regression, the worst possible attack can be worked out exactly, and no attack should be able to push accuracy lower than it."],
+    [17, "The PGD attack lands within about 1 point of that exact answer and never goes below it, so the attack code is doing its job."]]],
+  ["4 · Finding 1: weight decay", [
+    [18, "First result. The network is far more robust than the baseline."],
+    [19, "Under PGD, the baseline keeps only  5% accuracy, and the selected network keeps about 50%."],
+    [20, "Weight decay is the reason. Going from no weight decay to the largest setting raises accuracy under attack from 21 to 57%, at a cost of 4 points of clean accuracy."],
+    [21, "The Lipschitz bound falls from 30 to 4."]]],
+  ["5 · Finding 2: quantization", [
+    [22, "Now quantization. At 8 bits it changes nothing: the largest difference anywhere is under 1/5 of a point."],
+    [23, "4-bit quantization does not raise the Lipschitz bound either. It moves by less than 2%. So the first half of my question gets a no."],
+    [24, "Accuracy under attack depends on the quantization scale. When we use per-tensor, no network loses more than my 1-point margin,"],
+    [25, "and the networks trained with weight decay actually get harder to fool, not easier, by about 2 to 5.5 points. This is super interesting."],
+    [26, "With per-row, that gain disappears."],
+    [27, "And the 2 networks with the least weight decay lose 2 to 3 points at smaller attack sizes."],
+    [28, "The networks with more weight decay lose nothing. So weight decay does protect, but only against a few points."]]],
+  ["6 · Why quantization can help", [
+    [29, "So, we surprisingly just saw there's a case where quantization makes a network harder to fool, but why does this happen? 4-bit quantization does 2 things."],
+    [30, "It sets the small weights to exactly 0,"],
+    [31, "and it rounds the rest coarsely."],
+    [32, "I tested each one alone in a small exploration. Zeroing the small weights raises accuracy under attack by 5 to 11 points."],
+    [33, "Rounding the rest lowers it by 4 to 5.5."],
+    [34, "4-bit quantization is the balance of the two."]]],
+  ["7 · Limits", [
+    [35, "The limits. This is one dataset and one small network, with only the weights quantized. My attacks give an upper bound on robustness, not the true value. And the baseline was tuned for clean accuracy only, so its gap to the network is generous."]]],
+  ["8 · The answer", [
+    [36, "So, does quantization make a small network easier to fool?"],
+    [37, "Mostly not. 8 bits is safe, and 4 bits moves accuracy under attack by a few points in either direction."]]],
+  ["9 · What weight decay is for", [
+    [38, "One last point. Quantization moves accuracy under attack by a few points at most."],
+    [39, "But, weight decay moves it by about 36 points, at every precision."],
+    [40, "It's not too useful as protection against quantization: 2 to 3 points, and only when using per-row int4. So use weight decay for robustness, and treat the protection as a bonus."]]],
+];
+const WPM = 145, main = document.getElementById("script"), cues = {};
+/* Count words as spoken, so numerals do not shorten the time estimate. */
+const spoken = t => t.replace(/%/g, " percent").replace(/(\d)\.5\b/g, "$1 and a half").replace(/\b1\/5\b/g, "a fifth");
+const words = t => spoken(t).trim().split(/\s+/).length;
+const clock = sec => Math.floor(sec / 60) + ":" + String(Math.round(sec % 60)).padStart(2, "0");
+let total = 0;
+for (const [title, lines] of SCRIPT) {
+  const n = lines.reduce((a, l) => a + words(l[1]), 0), start = total / WPM * 60;
+  total += n;
+  const h = document.createElement("h2");
+  h.innerHTML = `<span>${title}</span><small>${clock(start)} – ${clock(total / WPM * 60)} · ${n} words</small>`;
+  main.appendChild(h);
+  for (const [step, line] of lines) {
+    const d = document.createElement("div");
+    d.className = "cue";
+    d.innerHTML = `<i>${step}</i><p></p>`;
+    d.lastChild.textContent = line;
+    main.appendChild(d);
+    cues[step] = d;
+  }
+}
+const status = document.getElementById("status");
+const base = `${total} words · about ${clock(total / WPM * 60)} at ${WPM} words a minute`;
+status.textContent = base;
+let shown = null;
+function follow() {
+  let n = null;
+  try { n = parseInt(localStorage.getItem("quant-talk-step"), 10); } catch (e) { return; }
+  if (!n || n === shown || !cues[n]) return;
+  shown = n;
+  for (const k in cues) {
+    cues[k].classList.toggle("now", Number(k) === n);
+    cues[k].classList.toggle("done", Number(k) < n);
+  }
+  cues[n].scrollIntoView({ behavior: "smooth", block: "center" });
+  status.textContent = `step ${n} of ${Object.keys(cues).length} · ${base}`;
+}
+addEventListener("storage", follow);
+setInterval(follow, 250);
+</script>
+</body>
+</html>

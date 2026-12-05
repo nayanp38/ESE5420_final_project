@@ -19,3 +19,6 @@ ESE 4020 Final Project Proposal .docx
 
 # Trained models (rebuilt by mlp.py and baseline.py from fixed seeds)
 results/models/
+
+# Scratch folder for a reproduction run (see README.md)
+rerun/

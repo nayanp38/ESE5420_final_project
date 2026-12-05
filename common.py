@@ -12,6 +12,7 @@ Conventions (fixed before looking at any results):
     input gradients are exact and the attacks are not fooled by gradient masking.
 """
 import copy
+import os
 
 import numpy as np
 import torch
@@ -20,7 +21,10 @@ import torch.nn.functional as F
 from torchvision import datasets
 
 DATA_DIR = "data"
-MODEL_DIR = "results/models"
+# Everything the pipeline writes goes under RESULTS_DIR. Set the environment variable to send a
+# rerun somewhere else (see README.md); the committed results stay in results/.
+RESULTS_DIR = os.environ.get("RESULTS_DIR", "results")
+MODEL_DIR = f"{RESULTS_DIR}/models"
 SPLIT_SEED = 0
 N_VAL = 10_000
 SEEDS = [0, 1, 2, 3, 4]

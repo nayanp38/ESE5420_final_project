@@ -105,3 +105,99 @@ Certified accuracy at eps 0.025 (fp32 | int4):
   mlp_wd0.0001: 0.00 [0.00, 0.00] sd 0.00 | 0.00 [0.00, 0.00] sd 0.00
   mlp_wd0.001: 0.16 [0.09, 0.24] sd 0.04 | 1.41 [1.05, 1.80] sd 0.39
   mlp_wd0.01: 41.15 [39.24, 43.04] sd 2.13 | 51.46 [49.92, 53.03] sd 1.62
+
+GAPS between groups (images resampled jointly, seeds independently); selected = mlp_wd0.001
+  selected MLP - LR: clean +5.03 [+4.59, +5.48] exceeds ; fgsm@0.05 +37.55 [+36.60, +38.54] exceeds ; fgsm@0.1 +51.37 [+48.98, +53.31] exceeds ; pgd@0.05 +40.40 [+39.43, +41.41] exceeds ; pgd@0.1 +45.94 [+43.44, +47.88] exceeds
+  wd 1e-2 - wd 0, fp32: pgd@0.1 +36.34 [+33.71, +38.54] exceeds ; clean -4.21 [-4.60, -3.82] exceeds
+  wd 1e-2 - wd 0, int8: pgd@0.1 +36.31 [+33.69, +38.51] exceeds ; clean -4.22 [-4.61, -3.82] exceeds
+  wd 1e-2 - wd 0, int4: pgd@0.1 +37.41 [+34.91, +39.99] exceeds ; clean -4.52 [-4.98, -4.07] exceeds
+  wd 1e-2 - wd 0, int4-row: pgd@0.1 +37.99 [+35.72, +40.03] exceeds ; clean -4.21 [-4.62, -3.82] exceeds
+  wd 1e-2 - wd 1e-3 (fp32): pgd@0.05 -5.10 [-5.76, -4.45] exceeds ; pgd@0.1 +6.77 [+3.80, +9.83] exceeds ; fgsm@0.1 +2.00 [-0.66, +4.85] TIE
+  FGSM - PGD accuracy at 0.1 (fp32, paired): lr +2.18 [+1.89, +2.47] material ; mlp_wd0 +7.72 [+7.23, +8.25] material ; mlp_wd0.0001 +8.20 [+7.53, +8.93] material ; mlp_wd0.001 +7.60 [+7.18, +8.04] material ; mlp_wd0.01 +2.83 [+2.41, +3.28] material
+
+PGD at eps 0.025, fp32: lr 79.73 [78.94, 80.50] ; mlp_wd0 93.39 [92.90, 93.86] sd 0.21 ; mlp_wd0.0001 93.89 [93.42, 94.34] sd 0.19 ; mlp_wd0.001 94.60 [94.18, 95.02] sd 0.16 ; mlp_wd0.01 89.57 [89.00, 90.13] sd 0.17
+
+PAIRED per-tensor and per-row int4 - fp32, PGD and FGSM at every eps:
+  lr int4 pgd: 0.025: -1.89 [-2.37, -1.40] material ; 0.05: -1.06 [-1.66, -0.46] inconclusive ; 0.075: +0.49 [+0.03, +0.96] none ; 0.1: +0.12 [-0.18, +0.42] none ; 0.125: -0.21 [-0.35, -0.07] none ; 0.15: -0.05 [-0.10, -0.01] none ; 0.175: +0.00 [-0.03, +0.03] none ; 0.2: +0.00 [+0.00, +0.00] none
+  lr int4 fgsm: 0.025: -1.92 [-2.39, -1.44] material ; 0.05: -2.18 [-2.79, -1.55] material ; 0.075: -0.32 [-0.86, +0.21] none ; 0.1: -0.37 [-0.75, +0.02] none ; 0.125: -0.33 [-0.54, -0.13] none ; 0.15: -0.10 [-0.19, -0.01] none ; 0.175: -0.10 [-0.17, -0.04] none ; 0.2: -0.03 [-0.07, +0.00] none
+  lr int4-row pgd: 0.025: -1.74 [-2.17, -1.30] material ; 0.05: -1.88 [-2.47, -1.30] material ; 0.075: -1.53 [-1.96, -1.11] material ; 0.1: -0.37 [-0.65, -0.09] none ; 0.125: -0.19 [-0.34, -0.05] none ; 0.15: +0.00 [-0.05, +0.06] none ; 0.175: +0.00 [-0.03, +0.03] none ; 0.2: +0.00 [+0.00, +0.00] none
+  lr int4-row fgsm: 0.025: -1.76 [-2.21, -1.34] material ; 0.05: -2.38 [-2.96, -1.80] material ; 0.075: -1.63 [-2.10, -1.15] material ; 0.1: -0.77 [-1.10, -0.41] inconclusive ; 0.125: -0.26 [-0.45, -0.07] none ; 0.15: -0.03 [-0.12, +0.06] none ; 0.175: -0.03 [-0.08, +0.02] none ; 0.2: -0.02 [-0.06, +0.02] none
+  mlp_wd0 int4 pgd: 0.025: -0.73 [-1.10, -0.31] inconclusive ; 0.05: -1.65 [-3.62, +0.29] inconclusive ; 0.075: +0.25 [-2.83, +3.04] inconclusive ; 0.1: +0.70 [-1.67, +2.93] inconclusive ; 0.125: +0.36 [-1.02, +1.72] inconclusive ; 0.15: +0.17 [-0.42, +0.76] none ; 0.175: +0.03 [-0.22, +0.27] none ; 0.2: +0.01 [-0.09, +0.11] none
+  mlp_wd0 int4 fgsm: 0.025: -0.75 [-1.09, -0.36] inconclusive ; 0.05: -1.56 [-3.30, +0.16] inconclusive ; 0.075: -0.64 [-3.25, +1.78] inconclusive ; 0.1: +0.13 [-2.33, +2.37] inconclusive ; 0.125: -0.10 [-1.58, +1.17] inconclusive ; 0.15: -0.15 [-0.80, +0.49] none ; 0.175: -0.07 [-0.67, +0.60] none ; 0.2: -0.05 [-0.62, +0.63] none
+  mlp_wd0 int4-row pgd: 0.025: -0.40 [-0.62, -0.18] none ; 0.05: -1.73 [-2.93, -0.60] inconclusive ; 0.075: -1.92 [-2.73, -1.05] material ; 0.1: -1.34 [-1.89, -0.75] inconclusive ; 0.125: -0.55 [-0.83, -0.28] none ; 0.15: -0.13 [-0.31, +0.04] none ; 0.175: -0.07 [-0.18, +0.05] none ; 0.2: +0.00 [-0.03, +0.04] none
+  mlp_wd0 int4-row fgsm: 0.025: -0.39 [-0.61, -0.17] none ; 0.05: -1.57 [-2.58, -0.63] inconclusive ; 0.075: -2.02 [-2.96, -1.07] material ; 0.1: -1.68 [-2.34, -1.01] material ; 0.125: -0.68 [-1.21, -0.15] inconclusive ; 0.15: -0.14 [-0.52, +0.27] none ; 0.175: +0.07 [-0.26, +0.42] none ; 0.2: +0.06 [-0.22, +0.36] none
+  mlp_wd0.0001 int4 pgd: 0.025: -0.44 [-0.77, -0.17] none ; 0.05: +0.27 [-0.61, +1.28] inconclusive ; 0.075: +2.97 [+0.96, +4.99] inconclusive ; 0.1: +3.47 [+2.02, +4.81] material ; 0.125: +2.41 [+1.65, +3.12] material ; 0.15: +1.07 [+0.65, +1.48] inconclusive ; 0.175: +0.42 [+0.23, +0.63] none ; 0.2: +0.15 [+0.06, +0.26] none
+  mlp_wd0.0001 int4 fgsm: 0.025: -0.44 [-0.74, -0.18] none ; 0.05: +0.04 [-0.67, +0.88] none ; 0.075: +2.13 [+0.25, +4.24] inconclusive ; 0.1: +3.29 [+1.52, +5.03] material ; 0.125: +2.75 [+1.69, +3.78] material ; 0.15: +1.56 [+0.93, +2.19] inconclusive ; 0.175: +0.56 [+0.24, +0.87] none ; 0.2: +0.27 [+0.03, +0.49] none
+  mlp_wd0.0001 int4-row pgd: 0.025: -0.52 [-0.70, -0.35] none ; 0.05: -1.86 [-2.32, -1.41] material ; 0.075: -2.69 [-3.26, -2.05] material ; 0.1: -1.61 [-2.47, -0.71] inconclusive ; 0.125: -0.65 [-1.11, -0.15] inconclusive ; 0.15: -0.16 [-0.47, +0.15] none ; 0.175: -0.06 [-0.19, +0.07] none ; 0.2: -0.01 [-0.05, +0.03] none
+  mlp_wd0.0001 int4-row fgsm: 0.025: -0.48 [-0.65, -0.31] none ; 0.05: -1.48 [-1.89, -1.09] material ; 0.075: -2.69 [-3.42, -2.08] material ; 0.1: -1.85 [-2.56, -1.10] material ; 0.125: -1.01 [-1.64, -0.33] inconclusive ; 0.15: -0.27 [-0.60, +0.07] none ; 0.175: +0.11 [-0.15, +0.40] none ; 0.2: +0.20 [-0.10, +0.48] none
+  mlp_wd0.001 int4 pgd: 0.025: -0.17 [-0.38, +0.03] none ; 0.05: +0.49 [+0.09, +0.84] none ; 0.075: +2.43 [+1.82, +3.01] material ; 0.1: +5.49 [+4.39, +6.57] material ; 0.125: +5.58 [+4.35, +6.89] material ; 0.15: +3.93 [+3.17, +4.68] material ; 0.175: +2.12 [+1.73, +2.51] material ; 0.2: +0.99 [+0.63, +1.34] inconclusive
+  mlp_wd0.001 int4 fgsm: 0.025: -0.18 [-0.40, +0.04] none ; 0.05: +0.41 [+0.06, +0.72] none ; 0.075: +1.87 [+1.42, +2.36] material ; 0.1: +4.41 [+3.47, +5.17] material ; 0.125: +6.00 [+4.90, +7.14] material ; 0.15: +4.90 [+4.04, +5.83] material ; 0.175: +3.15 [+2.39, +3.84] material ; 0.2: +1.95 [+1.53, +2.39] material
+  mlp_wd0.001 int4-row pgd: 0.025: +0.02 [-0.12, +0.16] none ; 0.05: +0.15 [-0.10, +0.42] none ; 0.075: +0.79 [+0.41, +1.17] inconclusive ; 0.1: +0.93 [+0.03, +1.91] inconclusive ; 0.125: +1.09 [+0.69, +1.50] inconclusive ; 0.15: +0.83 [+0.53, +1.13] inconclusive ; 0.175: +0.49 [+0.28, +0.72] none ; 0.2: +0.20 [-0.03, +0.46] none
+  mlp_wd0.001 int4-row fgsm: 0.025: +0.01 [-0.13, +0.14] none ; 0.05: +0.16 [-0.08, +0.42] none ; 0.075: +0.50 [+0.19, +0.83] none ; 0.1: +1.02 [+0.21, +1.87] inconclusive ; 0.125: +0.83 [+0.05, +1.65] inconclusive ; 0.15: +0.86 [+0.36, +1.38] inconclusive ; 0.175: +0.48 [+0.17, +0.78] none ; 0.2: +0.38 [+0.09, +0.69] none
+  mlp_wd0.01 int4 pgd: 0.025: -0.57 [-0.81, -0.33] none ; 0.05: -0.23 [-0.60, +0.20] none ; 0.075: +0.37 [-0.20, +1.13] inconclusive ; 0.1: +1.78 [+1.15, +2.54] material ; 0.125: +3.34 [+2.63, +4.19] material ; 0.15: +3.81 [+3.35, +4.25] material ; 0.175: +2.93 [+2.59, +3.25] material ; 0.2: +2.06 [+1.71, +2.43] material
+  mlp_wd0.01 int4 fgsm: 0.025: -0.57 [-0.80, -0.34] none ; 0.05: -0.25 [-0.61, +0.15] none ; 0.075: +0.29 [-0.27, +1.01] inconclusive ; 0.1: +1.34 [+0.82, +1.94] inconclusive ; 0.125: +2.72 [+2.07, +3.43] material ; 0.15: +3.54 [+2.89, +4.21] material ; 0.175: +2.90 [+2.37, +3.40] material ; 0.2: +2.24 [+1.62, +2.78] material
+  mlp_wd0.01 int4-row pgd: 0.025: -0.14 [-0.31, +0.04] none ; 0.05: -0.07 [-0.24, +0.09] none ; 0.075: -0.10 [-0.32, +0.11] none ; 0.1: +0.31 [-0.04, +0.72] none ; 0.125: +0.88 [+0.41, +1.38] inconclusive ; 0.15: +0.91 [+0.45, +1.35] inconclusive ; 0.175: +0.58 [+0.10, +1.03] inconclusive ; 0.2: +0.28 [-0.07, +0.65] none
+  mlp_wd0.01 int4-row fgsm: 0.025: -0.14 [-0.30, +0.03] none ; 0.05: -0.06 [-0.24, +0.12] none ; 0.075: -0.05 [-0.27, +0.17] none ; 0.1: +0.18 [-0.10, +0.47] none ; 0.125: +0.78 [+0.41, +1.18] inconclusive ; 0.15: +1.05 [+0.60, +1.44] inconclusive ; 0.175: +0.57 [+0.10, +1.07] inconclusive ; 0.2: +0.41 [-0.04, +0.87] none
+
+EXPLORATORY CONTROL (validation split only; run after the test results were seen)
+variant - fp32, PGD: clean | eps 0.05 | 0.075 | 0.1 | 0.125 ; then row-l1 change %, zero %, linf-bound change %
+  lr int4: -0.47 [-0.77, -0.17] none | -1.11 [-1.71, -0.50] inconclusive | -0.16 [-0.64, +0.32] none | +0.03 [-0.26, +0.32] none | -0.14 [-0.28, +0.01] none ; l1 -7.0%, zero 58%, linf -6.5%
+      per-seed pgd@0.1: [0.03] ; per-seed zero %: [58]
+  lr prune: -0.47 [-0.73, -0.21] none | +4.50 [+3.93, +5.05] material | +2.81 [+2.38, +3.25] material | +1.21 [+0.97, +1.48] inconclusive | +0.22 [+0.10, +0.35] none ; l1 -12.7%, zero 58%, linf -10.2%
+      per-seed pgd@0.1: [1.21] ; per-seed zero %: [58]
+  lr round: -0.22 [-0.49, +0.05] none | -4.95 [-5.51, -4.40] material | -2.46 [-2.89, -2.03] material | -1.11 [-1.38, -0.86] inconclusive | -0.32 [-0.46, -0.18] none ; l1 +5.8%, zero 9%, linf +3.7%
+      per-seed pgd@0.1: [-1.11] ; per-seed zero %: [9]
+  lr int4-row: -0.28 [-0.55, -0.01] none | -1.87 [-2.43, -1.33] material | -1.35 [-1.77, -0.92] inconclusive | -0.51 [-0.79, -0.23] none | -0.14 [-0.28, +0.01] none ; l1 -3.1%, zero 47%, linf -2.0%
+      per-seed pgd@0.1: [-0.51] ; per-seed zero %: [47]
+  lr prune-row: -0.22 [-0.39, -0.05] none | +2.83 [+2.43, +3.24] material | +1.89 [+1.55, +2.23] material | +1.05 [+0.83, +1.29] inconclusive | +0.26 [+0.15, +0.38] none ; l1 -6.1%, zero 47%, linf -5.0%
+      per-seed pgd@0.1: [1.05] ; per-seed zero %: [47]
+  lr round-row: -0.28 [-0.54, -0.02] none | -4.74 [-5.33, -4.16] material | -2.93 [-3.38, -2.48] material | -1.17 [-1.46, -0.90] inconclusive | -0.31 [-0.45, -0.17] none ; l1 +3.0%, zero 9%, linf +3.0%
+      per-seed pgd@0.1: [-1.17] ; per-seed zero %: [9]
+  mlp_wd0 int4: -0.32 [-0.52, -0.13] none | -1.56 [-3.43, +0.24] inconclusive | -0.15 [-2.99, +2.52] inconclusive | +0.50 [-2.00, +2.98] inconclusive | +0.30 [-1.10, +1.60] inconclusive ; l1 -29.0%, zero 73%, linf -14.1%
+      per-seed pgd@0.1: [-2.47, -3.26, 2.5, 3.81, 1.92] ; per-seed zero %: [64, 67, 77, 76, 79]
+  mlp_wd0 prune: -0.09 [-0.19, +0.01] none | +4.18 [+2.81, +5.64] material | +8.23 [+5.44, +11.03] material | +6.58 [+4.62, +8.52] material | +3.85 [+2.67, +4.95] material ; l1 -40.6%, zero 73%, linf -23.2%
+      per-seed pgd@0.1: [3.77, 4.0, 8.05, 8.6, 8.46] ; per-seed zero %: [64, 67, 77, 76, 79]
+  mlp_wd0 round: -0.27 [-0.44, -0.11] none | -6.20 [-7.03, -5.30] material | -6.63 [-7.70, -5.85] material | -4.16 [-5.03, -3.31] material | -1.83 [-2.33, -1.32] material ; l1 +11.5%, zero 0%, linf +9.8%
+      per-seed pgd@0.1: [-4.85, -5.52, -3.62, -2.99, -3.8] ; per-seed zero %: [0, 0, 0, 0, 0]
+  mlp_wd0 int4-row: -0.11 [-0.21, -0.02] none | -1.71 [-2.71, -0.73] inconclusive | -2.09 [-2.82, -1.32] material | -1.45 [-1.94, -0.98] inconclusive | -0.44 [-0.86, -0.04] none ; l1 -2.2%, zero 28%, linf -6.2%
+      per-seed pgd@0.1: [-2.11, -1.91, -0.95, -1.02, -1.26] ; per-seed zero %: [28, 28, 28, 28, 28]
+  mlp_wd0 prune-row: -0.03 [-0.10, +0.04] none | +0.31 [+0.09, +0.51] none | +0.96 [+0.66, +1.29] inconclusive | +0.79 [+0.39, +1.14] inconclusive | +0.44 [+0.22, +0.66] none ; l1 -7.0%, zero 28%, linf -13.9%
+      per-seed pgd@0.1: [0.98, 0.76, 1.22, 0.84, 0.13] ; per-seed zero %: [28, 28, 28, 28, 28]
+  mlp_wd0 round-row: -0.09 [-0.19, +0.01] none | -2.14 [-2.84, -1.38] material | -3.05 [-3.66, -2.50] material | -1.99 [-2.49, -1.50] material | -0.78 [-1.23, -0.34] inconclusive ; l1 +4.8%, zero 0%, linf +9.7%
+      per-seed pgd@0.1: [-2.4, -2.68, -1.88, -1.65, -1.33] ; per-seed zero %: [0, 0, 0, 0, 0]
+  mlp_wd0.0001 int4: -0.29 [-0.43, -0.16] none | +0.44 [-0.59, +1.72] inconclusive | +3.12 [+1.08, +5.26] material | +3.41 [+2.00, +4.76] material | +2.48 [+1.49, +3.39] material ; l1 -32.0%, zero 76%, linf -15.6%
+      per-seed pgd@0.1: [1.13, 2.55, 5.2, 3.13, 5.02] ; per-seed zero %: [69, 72, 79, 78, 81]
+  mlp_wd0.0001 prune: -0.10 [-0.22, +0.00] none | +4.16 [+3.24, +5.19] material | +10.30 [+8.22, +12.61] material | +9.42 [+7.99, +10.80] material | +5.97 [+5.18, +6.78] material ; l1 -42.1%, zero 76%, linf -23.6%
+      per-seed pgd@0.1: [7.13, 8.23, 10.19, 10.19, 11.34] ; per-seed zero %: [69, 72, 79, 78, 81]
+  mlp_wd0.0001 round: -0.23 [-0.37, -0.09] none | -4.84 [-5.65, -4.09] material | -6.11 [-7.13, -5.13] material | -3.93 [-4.55, -3.32] material | -1.78 [-2.36, -1.27] material ; l1 +10.2%, zero 0%, linf +9.1%
+      per-seed pgd@0.1: [-4.77, -4.12, -3.23, -4.21, -3.32] ; per-seed zero %: [0, 0, 0, 0, 0]
+  mlp_wd0.0001 int4-row: -0.15 [-0.27, -0.03] none | -1.82 [-2.37, -1.29] material | -2.51 [-3.11, -1.94] material | -1.37 [-2.21, -0.42] inconclusive | -0.51 [-1.05, +0.04] inconclusive ; l1 -2.8%, zero 31%, linf -9.1%
+      per-seed pgd@0.1: [-2.62, -1.89, 0.3, -1.03, -1.59] ; per-seed zero %: [31, 31, 31, 31, 31]
+  mlp_wd0.0001 prune-row: -0.05 [-0.12, +0.01] none | +0.41 [+0.16, +0.65] none | +1.17 [+0.87, +1.45] inconclusive | +1.12 [+0.88, +1.35] inconclusive | +0.68 [+0.52, +0.84] none ; l1 -8.2%, zero 31%, linf -15.4%
+      per-seed pgd@0.1: [1.24, 1.17, 1.23, 1.14, 0.82] ; per-seed zero %: [31, 31, 31, 31, 31]
+  mlp_wd0.0001 round-row: -0.09 [-0.20, +0.02] none | -2.26 [-2.72, -1.82] material | -3.56 [-4.13, -3.05] material | -2.13 [-3.09, -1.23] material | -1.06 [-1.70, -0.46] inconclusive ; l1 +5.3%, zero 0%, linf +8.0%
+      per-seed pgd@0.1: [-3.73, -2.56, -0.73, -1.83, -1.78] ; per-seed zero %: [0, 0, 0, 0, 0]
+  mlp_wd0.001 int4: -0.26 [-0.43, -0.11] none | +0.46 [+0.07, +0.88] none | +2.53 [+1.66, +3.20] material | +5.53 [+4.47, +6.76] material | +5.28 [+4.01, +6.67] material ; l1 -25.5%, zero 82%, linf -10.6%
+      per-seed pgd@0.1: [5.89, 3.91, 4.76, 7.52, 5.58] ; per-seed zero %: [78, 79, 84, 85, 84]
+  mlp_wd0.001 prune: -0.28 [-0.54, -0.07] none | +1.60 [+1.27, +1.94] material | +5.51 [+4.66, +6.45] material | +11.15 [+9.92, +12.32] material | +11.16 [+8.97, +13.34] material ; l1 -36.9%, zero 82%, linf -19.3%
+      per-seed pgd@0.1: [9.71, 9.61, 12.06, 12.36, 12.03] ; per-seed zero %: [78, 79, 84, 85, 84]
+  mlp_wd0.001 round: -0.16 [-0.28, -0.04] none | -1.73 [-2.15, -1.22] material | -4.15 [-5.02, -2.99] material | -5.49 [-6.67, -4.17] material | -3.54 [-4.18, -2.94] material ; l1 +11.4%, zero 0%, linf +9.3%
+      per-seed pgd@0.1: [-3.22, -5.77, -4.86, -6.67, -6.92] ; per-seed zero %: [0, 0, 0, 0, 0]
+  mlp_wd0.001 int4-row: -0.05 [-0.17, +0.06] none | +0.22 [-0.01, +0.45] none | +0.74 [+0.23, +1.27] inconclusive | +1.10 [+0.33, +1.89] inconclusive | +1.06 [+0.46, +1.63] inconclusive ; l1 -6.1%, zero 53%, linf -7.5%
+      per-seed pgd@0.1: [2.18, 0.19, 1.99, 0.64, 0.52] ; per-seed zero %: [53, 52, 52, 53, 53]
+  mlp_wd0.001 prune-row: -0.02 [-0.08, +0.04] none | +0.86 [+0.65, +1.07] inconclusive | +2.01 [+1.66, +2.38] material | +3.57 [+3.22, +3.90] material | +3.30 [+3.00, +3.62] material ; l1 -10.0%, zero 53%, linf -12.9%
+      per-seed pgd@0.1: [3.83, 3.19, 3.71, 3.33, 3.77] ; per-seed zero %: [53, 52, 52, 53, 53]
+  mlp_wd0.001 round-row: -0.03 [-0.14, +0.07] none | -0.62 [-0.87, -0.34] none | -1.35 [-2.01, -0.77] inconclusive | -2.63 [-3.45, -1.77] material | -1.91 [-2.38, -1.42] material ; l1 +3.9%, zero 0%, linf +8.9%
+      per-seed pgd@0.1: [-1.41, -3.51, -1.76, -2.93, -3.52] ; per-seed zero %: [0, 0, 0, 0, 0]
+  mlp_wd0.01 int4: -0.49 [-0.69, -0.30] none | -0.29 [-0.65, +0.05] none | +0.47 [-0.00, +1.05] inconclusive | +1.79 [+1.09, +2.54] material | +3.54 [+2.77, +4.49] material ; l1 -23.9%, zero 84%, linf -6.3%
+      per-seed pgd@0.1: [2.18, 1.43, 3.03, 0.99, 1.3] ; per-seed zero %: [81, 85, 83, 85, 85]
+  mlp_wd0.01 prune: -0.97 [-1.26, -0.69] inconclusive | +0.18 [-0.28, +0.65] none | +1.84 [+1.29, +2.48] material | +5.05 [+4.25, +5.79] material | +9.05 [+7.94, +10.07] material ; l1 -35.1%, zero 84%, linf -14.9%
+      per-seed pgd@0.1: [5.17, 5.15, 6.1, 5.03, 3.79] ; per-seed zero %: [81, 85, 83, 85, 85]
+  mlp_wd0.01 round: +0.01 [-0.20, +0.21] none | -1.24 [-1.67, -0.78] inconclusive | -2.86 [-3.60, -2.14] material | -5.09 [-6.16, -4.02] material | -4.63 [-6.06, -3.08] material ; l1 +11.2%, zero 0%, linf +9.0%
+      per-seed pgd@0.1: [-5.08, -6.09, -3.26, -6.5, -4.54] ; per-seed zero %: [0, 0, 0, 0, 0]
+  mlp_wd0.01 int4-row: -0.10 [-0.23, +0.02] none | -0.13 [-0.37, +0.08] none | +0.01 [-0.23, +0.26] none | +0.39 [+0.12, +0.65] none | +1.16 [+0.60, +1.72] inconclusive ; l1 -3.8%, zero 55%, linf -3.8%
+      per-seed pgd@0.1: [0.26, 0.51, 0.66, 0.15, 0.35] ; per-seed zero %: [55, 55, 55, 56, 56]
+  mlp_wd0.01 prune-row: -0.11 [-0.20, -0.02] none | +0.25 [+0.10, +0.40] none | +0.74 [+0.50, +0.97] none | +1.72 [+1.43, +2.01] material | +2.82 [+2.41, +3.24] material ; l1 -7.1%, zero 55%, linf -9.1%
+      per-seed pgd@0.1: [1.9, 1.75, 2.0, 1.59, 1.34] ; per-seed zero %: [55, 55, 55, 56, 56]
+  mlp_wd0.01 round-row: -0.02 [-0.13, +0.10] none | -0.41 [-0.67, -0.15] none | -0.78 [-1.07, -0.49] inconclusive | -1.58 [-1.95, -1.22] material | -1.50 [-1.78, -1.20] material ; l1 +3.3%, zero 0%, linf +6.4%
+      per-seed pgd@0.1: [-1.86, -1.33, -1.67, -1.92, -1.1] ; per-seed zero %: [0, 0, 0, 0, 0]

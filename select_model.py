@@ -15,7 +15,7 @@ SELECT_EPS = 0.1
 
 
 def main():
-    val = json.load(open("results/val_summary.json"))
+    val = json.load(open(f"{C.RESULTS_DIR}/val_summary.json"))
     i = val["epsilons"].index(SELECT_EPS)
     rows = []
     for wd in C.WEIGHT_DECAYS:
@@ -47,9 +47,9 @@ def main():
                    "pgd_step_size": "2.5 * eps / steps", "pgd_start": "uniform, seed 0, shared by all models",
                    "headline_epsilon": SELECT_EPS},
     }
-    with open("results/selection.json", "w") as f:
+    with open(f"{C.RESULTS_DIR}/selection.json", "w") as f:
         json.dump(out, f, indent=1)
-    print("wrote results/selection.json")
+    print(f"wrote {C.RESULTS_DIR}/selection.json")
 
 
 if __name__ == "__main__":
